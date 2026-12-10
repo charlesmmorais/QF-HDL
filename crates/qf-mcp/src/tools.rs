@@ -109,6 +109,7 @@ pub fn catalog() -> Value {
             "inputSchema": instance_schema(&[
                 ("physical", json!({ "type": "boolean", "default": false, "description": "Export the physical plan instead of the logical circuit." })),
                 ("deploy", json!({ "type": "string", "description": "Deployment for a physical export." })),
+                ("require_verified", json!({ "type": "boolean", "default": false, "description": "Physical export only: refuse a plan the independent verifier could not decide (inconclusive), not only a refuted one." })),
             ]),
         }),
     ];
@@ -326,11 +327,21 @@ fn export(a: &Value) -> ToolResult {
         #[serde(default)]
         physical: bool,
         deploy: Option<String>,
+        #[serde(default)]
+        require_verified: bool,
     }
     let a: A = args(a)?;
     let doc = document(&a.inst.source);
+    if a.require_verified && !(a.physical || a.deploy.is_some()) {
+        return Err(api(qf_api::ApiError::Invalid {
+            message: "`require_verified` applies to a physical export".into(),
+        }));
+    }
     let target = if a.physical || a.deploy.is_some() {
-        ExportTarget::Physical { deploy: a.deploy }
+        ExportTarget::Physical {
+            deploy: a.deploy,
+            require_verified: a.require_verified,
+        }
     } else {
         ExportTarget::Logical {
             module: module(&doc, &a.inst.module)?,

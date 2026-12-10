@@ -114,6 +114,10 @@ pub enum Command {
         /// Export the physical plan of the only deployment.
         #[arg(long, conflicts_with_all = ["module", "deploy"])]
         physical: bool,
+        /// Physical export only: refuse a plan the independent verifier could
+        /// not decide (inconclusive), not only a refuted one.
+        #[arg(long)]
+        require_verified: bool,
         /// Emit `reset` after the declaration (QF-HDL allocates qubits in |0⟩).
         #[arg(long)]
         reset: bool,
