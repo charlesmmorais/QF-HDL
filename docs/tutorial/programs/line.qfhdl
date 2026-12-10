@@ -1,0 +1,30 @@
+// Lesson 7: a GHZ state deployed on a line of four sites.
+qfhdl 0.1;
+
+module GHZ<const N: uint>() -> bit[N] {
+    qubit q[N] @port(data);
+    h q[0];
+    for i in 1..N { cx q[0], q[i]; }
+    let result = measure q;
+    discard q;
+    return result;
+}
+
+fabric Line4 {
+    sites 4;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    connect 2 <-> 3;
+    native { h, x, z, cx, measure, reset };
+    duration h = 50ns;
+    duration x = 50ns;
+    duration z = 50ns;
+    duration cx = 100ns;
+    duration measure = 800ns;
+    duration reset = 500ns;
+}
+
+deploy GHZ<4> on Line4 {
+    place data[0] at 0;
+    prefer minimize two_qubit_gates;
+}

@@ -552,10 +552,25 @@ pub fn synthesize(
             "explored {scope}; the closest candidate violates {}",
             failed.join(", ")
         );
-        let span = contract.requires.first().map_or(fabric.span, |r| r.span);
+        // `evaluate` returns one result per `require`, in declaration order:
+        // point at the constraints the closest candidate actually violates.
+        let mut violated = contract
+            .requires
+            .iter()
+            .zip(&best.requirements)
+            .filter(|(_, r)| r.truth == Truth::False)
+            .map(|(req, _)| req.span);
+        let primary = violated.next().unwrap_or(fabric.span);
+        let mut diagnostic = Diagnostic::error(
+            "E4006",
+            "no plan satisfies the hard constraints in the explored space",
+        )
+        .with_primary(primary, "not met by the closest candidate");
+        for span in violated {
+            diagnostic = diagnostic.with_secondary(span, "also not met");
+        }
         out.diagnostics.push(
-            Diagnostic::error("E4006", "no plan satisfies the hard constraints in the explored space")
-                .with_primary(span, "constraint(s) not met")
+            diagnostic
                 .with_note(note.clone())
                 .with_note("other strategies (movement, teleportation) are outside the current engine; this is not a proof of infeasibility")
                 .with_rule("§7.2 absence of a heuristic solution does not prove infeasibility"),

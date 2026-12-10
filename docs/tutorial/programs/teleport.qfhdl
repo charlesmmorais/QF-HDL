@@ -1,0 +1,20 @@
+// Lesson 6: teleport the state ry(0.7)|0> from `src` to `b`, then measure `b`.
+qfhdl 0.1;
+
+module Teleport() -> bit {
+    qubit src, a, b;
+    ry(0.7) src;
+    h a;
+    cx a, b;
+    cx src, a;
+    h src;
+    let mz = measure src;
+    let mx = measure a;
+    if mx == 1 { x b; }
+    if mz == 1 { z b; }
+    let result = measure b;
+    discard src;
+    discard a;
+    discard b;
+    return result;
+}

@@ -267,6 +267,29 @@ fn unmet_constraint_in_explored_space_is_e4006_not_a_proof() {
 }
 
 #[test]
+fn e4006_points_at_the_violated_constraint_not_the_first_one() {
+    let parts = [
+        BELL,
+        ADAPTIVE,
+        "deploy Bell on AdaptiveLine { place ctrl at 0; place target at 3; \
+         require qubits <= 4; require latency <= 500ns; }",
+    ];
+    let src = format!("qfhdl 0.1;\n{}", parts.join("\n"));
+    let s = compile(&parts);
+    let d = s
+        .diagnostics
+        .iter()
+        .find(|d| d.code == "E4006")
+        .expect("E4006");
+    let marked: Vec<(&str, bool)> = d
+        .labels
+        .iter()
+        .map(|l| (&src[l.span.range()], l.primary))
+        .collect();
+    assert_eq!(marked, [("require latency <= 500ns;", true)]);
+}
+
+#[test]
 fn missing_durations_make_latency_inconclusive() {
     let s = compile(&[
         BELL,

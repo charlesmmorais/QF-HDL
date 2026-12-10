@@ -11,7 +11,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](rust-toolchain.toml)
 
-[Português](README.pt-BR.md) · [Getting started](docs/en/getting-started.md) · [Specification](QF-HDL-v0.1-Research-Manuscript.md) ([PT-BR, normative](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md)) · [Changelog](CHANGELOG.md)
+[Português](README.pt-BR.md) · [Getting started](docs/en/getting-started.md) · [Tutorial](docs/tutorial/en/README.md) · [Specification](QF-HDL-v0.1-Research-Manuscript.md) ([PT-BR, normative](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md)) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -149,6 +149,7 @@ That leaves the door open for a browser version of the Studio.
 
 ## Teaching and research
 
+- **[Tutorial: from zero to verified architecture](docs/tutorial/en/README.md)**, in English and Portuguese. Eleven lessons, from the first qubit to comparing fabrics and reading compilation evidence. Every command in it is run by the test suite, which checks the printed output.
 - **Learn mode** in QF Studio has seven graded exercises. A test proves that each reference solution passes and that no starter passes.
 - **Reproducibility.** Runs are seeded, QFC files reproduce byte for byte, and every JSON result names its schema and tool version.
 - **Honest claims.** Plans are labelled `optimal` (with the scope of the proof), `best_found`, `inconclusive`, `proven_infeasible` or `no_plan_found`. Missing data yields *inconclusive* (W4002), never a silent pass.

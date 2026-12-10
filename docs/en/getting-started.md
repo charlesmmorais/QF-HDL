@@ -141,5 +141,6 @@ The interface is available in English and Brazilian Portuguese.
 
 ## Next steps
 
+- Follow the [tutorial](../tutorial/en/README.md), eleven tested lessons from the first qubit to architecture design.
 - Read the annotated [`examples/`](../../examples) (teleportation, reset by feedback, echo) and the reusable fabrics in [`profiles/`](../../profiles).
 - The specification covers the type system (§6), Synthesis Contracts (§7.2), the QFC format (§7.3) and the grammar (§11).

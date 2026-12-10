@@ -1,0 +1,10 @@
+// Lesson 1: a quantum coin. H puts |0> into an equal superposition.
+qfhdl 0.1;
+
+module Coin() -> bit {
+    qubit q;
+    h q;
+    let result = measure q;
+    discard q;
+    return result;
+}
