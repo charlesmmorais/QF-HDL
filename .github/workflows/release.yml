@@ -42,13 +42,17 @@ jobs:
         id: create
         env:
           GH_TOKEN: ${{ github.token }}
+        # The id comes from the creation response itself: a new draft does
+        # not show up in the release listing at once, and an empty id makes
+        # tauri-action skip every installer upload without failing the job.
         run: |
-          prerelease=""
-          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease";; esac
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --draft --verify-tag --generate-notes $prerelease \
-            --title "QF-HDL $GITHUB_REF_NAME"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .id")
+          prerelease=false
+          case "$GITHUB_REF_NAME" in *-*) prerelease=true;; esac
+          id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$GITHUB_REF_NAME" -f name="QF-HDL $GITHUB_REF_NAME" \
+            -F draft=true -F prerelease="$prerelease" -F generate_release_notes=true \
+            --jq .id)
+          test -n "$id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   cli:
@@ -170,5 +174,8 @@ jobs:
         run: |
           mkdir assets && cd assets
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          # Every platform must have shipped something; a silent upload skip fails here.
+          ls -- qf-*-windows-msvc.zip qf-*-linux-gnu.tar.gz qf-*-apple-darwin.tar.gz \
+            *.msi *-setup.exe *.dmg *.AppImage *.deb
           sha256sum -- * | tee ../SHA256SUMS
           gh release upload "$GITHUB_REF_NAME" ../SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
