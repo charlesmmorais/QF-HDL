@@ -1,0 +1,16 @@
+// Lesson 5: a unitary followed by its adjoint is the identity.
+qfhdl 0.1;
+
+unitary Prepare(inout qubit q) {
+    h q;
+    rz(pi/4) q;
+}
+
+module Echo() -> bit {
+    qubit q;
+    Prepare(q);
+    adjoint Prepare(q);
+    let result = measure q;
+    discard q;
+    return result;
+}

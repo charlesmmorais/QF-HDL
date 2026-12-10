@@ -1,0 +1,35 @@
+// Lesson 8: a synthesis contract. The qubits are pinned to the two ends of a line
+// with a switchable long-range coupler, and the plan must finish within 2 µs.
+qfhdl 0.1;
+
+module Bell() -> bit[2] {
+    qubit a @port(ctrl), b @port(target);
+    h a;
+    cx a, b;
+    let result = measure [a, b];
+    discard a;
+    discard b;
+    return result;
+}
+
+fabric AdaptiveLine {
+    sites 4;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    connect 2 <-> 3;
+    switchable 0 <-> 3 initially off;
+    native { h, x, z, cx, measure, reset };
+    duration h = 50ns;
+    duration cx = 100ns;
+    duration measure = 800ns;
+    duration configure = 300ns;
+}
+
+deploy Bell on AdaptiveLine {
+    place ctrl at 0;
+    place target at 3;
+    require qubits <= 4;
+    require latency <= 2us;
+    prefer minimize two_qubit_gates;
+    prefer minimize latency;
+}

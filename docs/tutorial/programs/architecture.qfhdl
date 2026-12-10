@@ -1,0 +1,80 @@
+// Lesson 10: two equivalent GHZ circuits and two candidate architectures.
+qfhdl 0.1;
+
+// Fan-out: the first qubit controls every other qubit.
+module Fan<const N: uint>() -> bit[N] {
+    qubit q[N] @port(data);
+    h q[0];
+    for i in 1..N { cx q[0], q[i]; }
+    let result = measure q;
+    discard q;
+    return result;
+}
+
+// Chain: each qubit passes the correlation to the next one.
+module Chain<const N: uint>() -> bit[N] {
+    qubit q[N] @port(data);
+    h q[0];
+    for i in 1..N { cx q[i - 1], q[i]; }
+    let result = measure q;
+    discard q;
+    return result;
+}
+
+// A line: cheap to build, but distant sites need routing.
+fabric Line5 {
+    sites 5;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    connect 2 <-> 3;
+    connect 3 <-> 4;
+    native { h, x, z, cx, measure, reset };
+    duration h = 50ns;
+    duration x = 50ns;
+    duration z = 50ns;
+    duration cx = 100ns;
+    duration measure = 800ns;
+    duration reset = 500ns;
+    error cx = 0.01;
+}
+
+// A star: one hub coupled to every other site, at the price of a slower CX.
+fabric Star5 {
+    sites 5;
+    connect 0 <-> 1;
+    connect 0 <-> 2;
+    connect 0 <-> 3;
+    connect 0 <-> 4;
+    native { h, x, z, cx, measure, reset };
+    duration h = 50ns;
+    duration x = 50ns;
+    duration z = 50ns;
+    duration cx = 150ns;
+    duration measure = 800ns;
+    duration reset = 500ns;
+    error cx = 0.015;
+}
+
+deploy Fan<5> on Line5 {
+    require latency <= 3us;
+    prefer minimize two_qubit_gates;
+    prefer minimize latency;
+}
+
+deploy Fan<5> on Star5 {
+    require latency <= 3us;
+    prefer minimize two_qubit_gates;
+    prefer minimize latency;
+}
+
+deploy Chain<5> on Line5 {
+    require latency <= 3us;
+    prefer minimize two_qubit_gates;
+    prefer minimize latency;
+}
+
+deploy Chain<5> on Star5 {
+    require latency <= 3us;
+    prefer minimize two_qubit_gates;
+    prefer minimize latency;
+}

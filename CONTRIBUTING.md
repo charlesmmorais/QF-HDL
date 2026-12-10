@@ -40,6 +40,7 @@ A PR merges only when the **CI passed** job is green.
 - **Diagnostics are data.** A new error or warning code goes into the catalog in `qf-semantics/src/codes.rs` with an explanation, and gets a test that triggers it.
 - **Versioned outputs.** JSON results carry a `qf.*.vN` schema. A breaking change needs a new version, never a silent change.
 - **Golden contracts.** If the engine's output for the bundled examples changes, `studio_contract` fails. Review the difference, then regenerate with `QF_UPDATE_FIXTURES=1 cargo test -p qf-api --test studio_contract`.
+- **Tutorial.** `docs/tutorial/` is executable: `cargo test -p qf-cli --test tutorial` runs every command of every lesson and compares the printed output. If you change CLI output, update the lessons in both languages (see [`docs/tutorial/README.md`](docs/tutorial/README.md)).
 - **Studio UI text** lives in `studio/src/i18n/`. Every key must exist in both `en` and `pt-BR`, and a test enforces it.
 - **Claims need evidence.** Do not label anything "optimal", "verified" or "faster" unless a test or a cited reference supports it, and state the scope.
 

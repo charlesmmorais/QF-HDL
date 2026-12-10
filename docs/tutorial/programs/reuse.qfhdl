@@ -1,0 +1,10 @@
+// Lesson 3: a discarded qubit cannot be used again.
+qfhdl 0.1;
+
+module Reuse() -> bit {
+    qubit q;
+    let result = measure q;
+    discard q;
+    h q;
+    return result;
+}

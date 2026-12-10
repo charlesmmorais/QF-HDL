@@ -1,0 +1,12 @@
+// Lesson 2: a Bell pair. The two bits always agree.
+qfhdl 0.1;
+
+module Bell() -> bit[2] {
+    qubit a, b;
+    h a;
+    cx a, b;
+    let result = measure [a, b];
+    discard a;
+    discard b;
+    return result;
+}

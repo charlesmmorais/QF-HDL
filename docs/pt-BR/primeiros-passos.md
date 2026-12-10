@@ -140,5 +140,6 @@ A interface está em português e inglês.
 
 ## Próximos passos
 
+- Siga o [tutorial](../tutorial/pt-BR/README.md), onze lições testadas, do primeiro qubit ao projeto de arquitetura.
 - Leia os [`examples/`](../../examples) comentados (teleportação, reset por realimentação, eco) e as malhas reutilizáveis em [`profiles/`](../../profiles).
 - A especificação cobre o sistema de tipos (§6), os Contratos de Síntese (§7.2), o formato QFC (§7.3) e a gramática (§11).

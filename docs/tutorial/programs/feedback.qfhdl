@@ -1,0 +1,16 @@
+// Lesson 4: measure two qubits, then act on the classical result.
+// `m` is read as a little-endian integer: m == 2 means m[1] = 1 and m[0] = 0.
+qfhdl 0.1;
+
+module Feedback() -> bit {
+    qubit a, b, flag;
+    h a;
+    h b;
+    let m = measure [a, b];
+    if m == 2 { x flag; }
+    let result = measure flag;
+    discard a;
+    discard b;
+    discard flag;
+    return result;
+}

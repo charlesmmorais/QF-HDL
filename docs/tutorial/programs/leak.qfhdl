@@ -1,0 +1,11 @@
+// Lesson 3: this program has an ownership error on purpose.
+qfhdl 0.1;
+
+module Leak() -> bit {
+    qubit a, b;
+    h a;
+    cx a, b;
+    let result = measure a;
+    discard a;
+    return result;
+}
