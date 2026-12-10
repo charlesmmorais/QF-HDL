@@ -60,7 +60,7 @@ pub fn to_openqasm3(c: &Circuit, opts: &ExportOptions) -> Result<Translation, In
     if opts.reset_allocated && n > 0 {
         let _ = writeln!(out, "reset q;");
     } else if c.qubits.iter().any(|q| !q.input) {
-        report.info(None, "QF-HDL allocates qubits in |0⟩; OpenQASM 3 leaves the initial state to the implementation (export with reset_allocated to make it explicit)");
+        report.info(None, "QF-HDL allocates qubits in |0⟩; OpenQASM 3 leaves the initial state to the implementation (`qf export --reset`, or `reset_allocated` in the API, makes it explicit)");
     }
 
     let mut body = String::new();
