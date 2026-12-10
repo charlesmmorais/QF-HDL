@@ -3,6 +3,7 @@
 export const en = {
   app: { title: "QF Studio", tagline: "Design, synthesize and verify quantum programs for physical fabrics" },
   actions: {
+    new: "New",
     open: "Open",
     save: "Save",
     saveAs: "Save as…",
@@ -25,7 +26,19 @@ export const en = {
     reset: "Reset",
     rebuild: "Re-synthesize",
   },
-  toolbar: { module: "Module", args: "Generic args", deploy: "Deployment", none: "—", unsaved: "unsaved changes" },
+  toolbar: { module: "Module", args: "Generic args", deploy: "Deployment", none: "—", unsaved: "unsaved changes",
+    shots: "Shots",
+    seed: "Seed",
+    shotsHelp: "Number of samples, 1 to {{max}}",
+    seedHelp: "Same seed, same counts: as `qf run --seed`",
+    replayOnly: "The browser preview replays recorded runs; shots and seed apply in the desktop app",
+  },
+  discard: {
+    title: "Discard unsaved changes?",
+    body: "{{file}} has changes that were not saved. They will be lost.",
+    confirm: "Discard",
+    cancel: "Cancel",
+  },
   palette: { panels: "Panels", placeholder: "Type a command…", empty: "No matching command" },
   panels: {
     fabric: "Fabric",

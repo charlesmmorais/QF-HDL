@@ -180,7 +180,10 @@ fn export_logical_and_physical() {
     assert!(logical.text.contains("cx q[0], q[1];"), "{}", logical.text);
     let physical = d
         .export_openqasm(
-            &ExportTarget::Physical { deploy: None },
+            &ExportTarget::Physical {
+                deploy: None,
+                require_verified: false,
+            },
             &ExportOptions::default(),
         )
         .unwrap();
@@ -255,7 +258,10 @@ fn undecided_physical_plan_is_exported_marked_as_not_verified() {
     let d = Document::new("bell.qf", source);
     let t = d
         .export_openqasm(
-            &ExportTarget::Physical { deploy: None },
+            &ExportTarget::Physical {
+                deploy: None,
+                require_verified: false,
+            },
             &ExportOptions::default(),
         )
         .unwrap();

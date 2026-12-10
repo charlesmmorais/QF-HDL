@@ -5,6 +5,7 @@ import type { Messages } from "./en";
 export const ptBR: Messages = {
   app: { title: "QF Studio", tagline: "Projete, sintetize e verifique programas quânticos para fabrics físicos" },
   actions: {
+    new: "Novo",
     open: "Abrir",
     save: "Salvar",
     saveAs: "Salvar como…",
@@ -27,7 +28,19 @@ export const ptBR: Messages = {
     reset: "Restaurar",
     rebuild: "Sintetizar de novo",
   },
-  toolbar: { module: "Módulo", args: "Argumentos genéricos", deploy: "Implantação", none: "—", unsaved: "alterações não salvas" },
+  toolbar: { module: "Módulo", args: "Argumentos genéricos", deploy: "Implantação", none: "—", unsaved: "alterações não salvas",
+    shots: "Execuções",
+    seed: "Semente",
+    shotsHelp: "Número de amostras, de 1 a {{max}}",
+    seedHelp: "Mesma semente, mesmas contagens: como `qf run --seed`",
+    replayOnly: "A prévia no navegador reproduz execuções gravadas; execuções e semente valem no app de desktop",
+  },
+  discard: {
+    title: "Descartar as alterações não salvas?",
+    body: "{{file}} tem alterações que não foram salvas. Elas serão perdidas.",
+    confirm: "Descartar",
+    cancel: "Cancelar",
+  },
   palette: { panels: "Painéis", placeholder: "Digite um comando…", empty: "Nenhum comando corresponde" },
   panels: {
     fabric: "Fabric",

@@ -168,3 +168,80 @@ fn openqasm_import_produces_checked_source() {
     assert_eq!(r["schema"], "qf.import.v1");
     assert!(r["source"].as_str().unwrap().contains("module Imported"));
 }
+
+/// The Studio's sampling defaults are the engine's, so a run in the Studio and
+/// `qf run` without `--seed` show the same counts.
+#[test]
+fn studio_run_defaults_match_the_engine() {
+    let studio: serde_json::Value =
+        serde_json::from_str(include_str!("../../src/state/run-defaults.json")).unwrap();
+    let engine = qf_api::RunConfig::default();
+    assert_eq!(studio["shots"], engine.shots);
+    assert_eq!(studio["seed"], engine.seed);
+    assert!(studio["maxShots"].as_u64().unwrap() <= engine.budget.max_shots);
+}
+
+/// The template behind New is a valid program.
+#[test]
+fn new_file_template_checks_clean() {
+    let source = include_str!("../../src/state/new-file.qfhdl").replace("\r\n", "\n");
+    let doc = qf_api::Document::new("untitled.qfhdl", &source);
+    let check = doc.check();
+    assert!(check.ok, "{:?}", check.diagnostics);
+    assert_eq!(check.warnings, 0, "{:?}", check.diagnostics);
+}
+
+/// Same program, shots and seed: the Studio's run (which also records the
+/// inspector trajectory) and `qf run` sample identical counts, on every
+/// bundled example, including those with mid-circuit measurement.
+#[test]
+fn studio_and_cli_sample_the_same_counts() {
+    let w = window();
+    for (file, source) in [
+        ("bell-adaptive", BELL),
+        ("teleport", include_str!("../../../examples/teleport.qfhdl")),
+        (
+            "reset-by-feedback",
+            include_str!("../../../examples/reset-by-feedback.qfhdl"),
+        ),
+        ("echo", include_str!("../../../examples/echo.qfhdl")),
+        ("ghz", include_str!("../../../examples/ghz.qfhdl")),
+    ] {
+        let source = source.replace("\r\n", "\n");
+        let doc = qf_api::Document::new(file, &source);
+        let check = doc.check();
+        let m = check
+            .callables
+            .iter()
+            .find(|c| c.kind == "module")
+            .expect("a module");
+        let args: Vec<u64> = m
+            .instances
+            .first()
+            .cloned()
+            .unwrap_or_else(|| m.generics.iter().map(|_| 2).collect());
+        let studio = invoke(
+            &w,
+            "simulate",
+            json!({ "source": source, "module": m.name, "args": args,
+                    "config": { "shots": 4096, "seed": 85961500, "record_steps": true } }),
+        )
+        .unwrap();
+        let cli = doc
+            .run(
+                &m.name,
+                &args,
+                &qf_api::RunConfig {
+                    shots: 4096,
+                    seed: 85961500,
+                    ..qf_api::RunConfig::default()
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            studio["counts"],
+            serde_json::to_value(&cli.counts).unwrap(),
+            "{file}"
+        );
+    }
+}
