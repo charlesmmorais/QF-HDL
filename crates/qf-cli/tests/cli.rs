@@ -150,7 +150,7 @@ fn run_is_reproducible_by_seed() {
 }
 
 /// `examples/teleport-relay.qfhdl` binds the qubit returned by a module call
-/// (revision 5); two teleportation hops preserve ry(0.7)|0⟩ exactly.
+/// (revision 6); two teleportation hops preserve ry(0.7)|0⟩ exactly.
 #[test]
 fn module_results_are_bound_end_to_end() {
     let d = workdir("relay");

@@ -69,8 +69,8 @@ catalog! {
         "The core language version is 0.1.";
     "E1017", "§7.2 (rev. 4)", "duplicate port label",
         "Port labels exported with `@port(label)` must be unique per module.";
-    "E1018", "§11 (rev. 4, narrowed in rev. 5)", "classical parameter outside the core",
-        "A classical (`bit`, `uint` or `bool`) parameter has no source of values: a top-level module has no caller to supply it (use a generic `const` parameter instead), and `unitary` blocks take only qubits (user-defined parameterized gates are outside the core). Since revision 5, calls to generic modules and to modules with a result are part of the core: `Ghz<3>(q);` and `let r = Teleport(q);`.";
+    "E1018", "§11 (rev. 4, narrowed in rev. 6)", "classical parameter outside the core",
+        "A classical (`bit`, `uint` or `bool`) parameter has no source of values: a top-level module has no caller to supply it (use a generic `const` parameter instead), and `unitary` blocks take only qubits (user-defined parameterized gates are outside the core). Since revision 6, calls to generic modules and to modules with a result are part of the core: `Ghz<3>(q);` and `let r = Teleport(q);`.";
     "E1019", "§6.2", "effect not allowed in `unitary`",
         "A `unitary` block admits only effect U: no allocation, measurement, discard/reset, classical control, communication, reconfiguration or observation.";
     "E2001", "§6.2", "interaction without viable realization",

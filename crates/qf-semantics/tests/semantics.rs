@@ -377,7 +377,7 @@ fn diagnostics_do_not_cascade() {
     assert!(!c.contains(&"E1005".to_owned()));
 }
 
-// ── call results and generic instantiation (revision 5) ─────────────────────
+// ── call results and generic instantiation (revision 6) ─────────────────────
 
 /// Teleports ry(0.7)|0⟩ through the §8.2 module and measures the result.
 fn teleport_caller(body: &str) -> String {

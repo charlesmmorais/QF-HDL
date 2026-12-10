@@ -131,7 +131,7 @@ fn teleport_preserves_entanglement_with_a_reference() {
 
 /// A module that calls `Teleport` and binds its result is inlined before
 /// synthesis; the plan of the caller verifies against the same reference
-/// (revision 5: calls to modules with a result).
+/// (revision 6: calls to modules with a result).
 #[test]
 fn caller_of_teleport_verifies_through_the_inlined_call() {
     let relay = "module Relay(in qubit msg) -> qubit {

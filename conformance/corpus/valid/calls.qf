@@ -1,4 +1,4 @@
-// Revision 5: binding call results and instantiating generics at the call site.
+// Revision 6: binding call results and instantiating generics at the call site.
 qfhdl 0.1;
 module Relay(in qubit msg) -> qubit {
     let hop = Teleport(msg);
