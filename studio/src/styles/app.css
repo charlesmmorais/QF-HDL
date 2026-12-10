@@ -167,6 +167,16 @@ p {
   width: 72px;
   font-family: var(--font-code);
 }
+.input.shots {
+  width: 72px;
+  font-family: var(--font-code);
+  text-align: right;
+}
+.input.seed {
+  width: 96px;
+  font-family: var(--font-code);
+  text-align: right;
+}
 .field {
   display: inline-flex;
   align-items: center;
