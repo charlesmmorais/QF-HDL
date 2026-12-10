@@ -81,6 +81,9 @@ pub enum ApiError {
     Simulation { message: String },
     #[error("invalid request: {message}")]
     Invalid { message: String },
+    /// The independent verifier refuted the plan, so it is not exported.
+    #[error("`{deploy}`: the verifier refuted the plan ({}); a refuted plan is not exported", failed.join(", "))]
+    Refuted { deploy: String, failed: Vec<String> },
 }
 
 impl ApiError {

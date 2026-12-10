@@ -135,7 +135,7 @@ function Explorer() {
                   <td className="num">{c.metrics.two_qubit_gates}</td>
                   <td className="num">{formatTime(c.metrics.latency)}</td>
                   <td className="num">{c.metrics.depth}</td>
-                  <td className="num">{c.metrics.swaps}</td>
+                  <td className="num">{c.metrics.swaps ?? "—"}</td>
                   <td className="num">{c.metrics.configures}</td>
                   <td>
                     {c.id === selected.id ? (

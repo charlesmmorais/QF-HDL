@@ -177,7 +177,15 @@ fn missing_correction_is_caught_although_distributions_agree() {
         _ => true,
     });
     assert_eq!(plan.circuit.ops.len(), before - 1);
+    // Make every resource claim consistent with the corrupted circuit, so
+    // that only the semantic check can object.
     plan.candidate.metrics.gates -= 1;
+    let recount = verify(&s.logical, &plan, &f, &s.contract, &Limits::default())
+        .report()
+        .recomputed
+        .clone();
+    plan.candidate.metrics.depth = recount.depth;
+    plan.candidate.metrics.qubits = recount.qubits;
     let o = verify(&s.logical, &plan, &f, &s.contract, &Limits::default());
     assert_eq!(o.report().verdict, Verdict::Failed);
     assert_eq!(failed_check(&o), "instrument equivalence");
@@ -347,4 +355,150 @@ fn report_serializes() {
     let v = serde_json::to_value(check(&s, &f).report()).unwrap();
     assert_eq!(v["schema"], "qf.verify.v1");
     assert_eq!(v["verdict"], "verified");
+}
+
+const RATED: &str = "fabric RatedLine {
+    sites 3;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    native { h, x, z, cx, measure, reset };
+    error h = 0.001; error x = 0.001; error z = 0.001; error cx = 0.01;
+    error measure = 0.02; error reset = 0.001;
+}";
+
+/// `RatedLine` without a rate for `cx`, the noisiest operation of `Bell`.
+const PARTLY_RATED: &str = "fabric PartlyRated {
+    sites 3;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    native { h, x, z, cx, measure, reset };
+    error h = 0.001; error measure = 0.02;
+}";
+
+/// A change to the metrics a plan claims.
+type Corruption = fn(&mut qf_compile::contract::Metrics);
+
+fn status_of(o: &Outcome, name: &str) -> CheckStatus {
+    o.report()
+        .checks
+        .iter()
+        .find(|c| c.name == name)
+        .unwrap_or_else(|| panic!("no check `{name}`"))
+        .status
+}
+
+#[test]
+fn every_contract_metric_is_recomputed_not_copied() {
+    let (s, f) = synth(
+        &[BELL, RATED, "deploy Bell on RatedLine { }"],
+        &Options::default(),
+    );
+    assert!(check(&s, &f).is_verified());
+    let recomputed = check(&s, &f).report().recomputed.clone();
+    let claimed = &s.plan.as_ref().unwrap().candidate.metrics;
+    assert_eq!(
+        (recomputed.qubits, recomputed.depth, recomputed.risk),
+        (claimed.qubits, claimed.depth, claimed.risk)
+    );
+
+    // A plan that understates any metric is refuted by the matching check,
+    // whatever the compiler claims.
+    let tamper: [(&str, Corruption); 3] = [
+        ("occupancy", |m| m.qubits -= 1),
+        ("depth", |m| m.depth -= 1),
+        ("risk", |m| m.risk = m.risk.map(|r| r / 2.0)),
+    ];
+    for (name, corrupt) in tamper {
+        let mut plan = s.plan.clone().unwrap();
+        corrupt(&mut plan.candidate.metrics);
+        let o = verify(&s.logical, &plan, &f, &s.contract, &Limits::default());
+        assert_eq!(o.report().verdict, Verdict::Failed, "{name}");
+        assert_eq!(status_of(&o, name), CheckStatus::Fail, "{name}");
+    }
+}
+
+#[test]
+fn contract_is_judged_on_recomputed_metrics() {
+    // The claim says the plan is tiny; the recomputed occupancy violates the
+    // requirement, so the verdict cannot be `verified`.
+    let (s, f) = synth(
+        &[
+            BELL,
+            RATED,
+            "deploy Bell on RatedLine { require qubits <= 2; }",
+        ],
+        &Options::default(),
+    );
+    assert!(check(&s, &f).is_verified());
+    let mut plan = s.plan.clone().unwrap();
+    plan.circuit.ops.insert(0, Op::gate(GateKind::X, vec![2]));
+    plan.circuit.ops.insert(1, Op::gate(GateKind::X, vec![2]));
+    let o = verify(&s.logical, &plan, &f, &s.contract, &Limits::default());
+    assert_eq!(o.report().recomputed.qubits, 3);
+    assert_eq!(o.report().verdict, Verdict::Failed);
+    assert_eq!(status_of(&o, "require qubits <= 2"), CheckStatus::Fail);
+}
+
+#[test]
+fn risk_with_a_missing_rate_is_unknown_and_inconclusive() {
+    let (s, f) = synth(
+        &[
+            BELL,
+            PARTLY_RATED,
+            "deploy Bell on PartlyRated { require risk <= 0.5; }",
+        ],
+        &Options::default(),
+    );
+    let claimed = &s.plan.as_ref().unwrap().candidate.metrics;
+    assert_eq!(
+        claimed.risk, None,
+        "cx has no rate: risk must not be partial"
+    );
+    let o = check(&s, &f);
+    assert_eq!(o.report().recomputed.risk, None);
+    assert_eq!(status_of(&o, "risk"), CheckStatus::Pass);
+    assert_eq!(status_of(&o, "require risk <= 0.5"), CheckStatus::Undecided);
+    assert_eq!(o.report().verdict, Verdict::Inconclusive);
+
+    let (s, f) = synth(
+        &[
+            BELL,
+            RATED,
+            "deploy Bell on RatedLine { require risk <= 0.5; }",
+        ],
+        &Options::default(),
+    );
+    assert!(check(&s, &f).is_verified());
+}
+
+#[test]
+fn routing_swaps_are_undecided_by_the_verifier() {
+    let (s, f) = synth(
+        &[
+            BELL,
+            TINY,
+            "deploy Bell on TinyLine { require swaps <= 5; }",
+        ],
+        &Options::default(),
+    );
+    assert_eq!(
+        s.plan.as_ref().unwrap().candidate.metrics.swaps,
+        Some(0),
+        "the compiler knows its own count"
+    );
+    let o = check(&s, &f);
+    assert_eq!(status_of(&o, "require swaps <= 5"), CheckStatus::Undecided);
+    assert_eq!(o.report().verdict, Verdict::Inconclusive);
+}
+
+#[test]
+fn equivalence_is_described_as_numerical() {
+    let (s, f) = synth(
+        &[BELL, TINY, "deploy Bell on TinyLine { }"],
+        &Options::default(),
+    );
+    let r = check(&s, &f).report().clone();
+    assert!(r.method.contains("numerical equivalence check"));
+    assert!(!r.method.contains("exact"));
+    assert!(r.assumptions.iter().any(|a| a.contains("tolerance 1e-9")));
 }

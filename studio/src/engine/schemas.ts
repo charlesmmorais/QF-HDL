@@ -200,7 +200,8 @@ export const Metrics = obj({
   risk: z.number().nullable(),
   preserve_layout: z.boolean(),
   gates: z.number(),
-  swaps: z.number(),
+  /** Unknown when routing SWAPs cannot be attributed (never for the synthesizer's own candidates). */
+  swaps: z.number().nullable(),
   configures: z.number(),
 });
 export type Metrics = z.infer<typeof Metrics>;

@@ -73,6 +73,8 @@ catalog! {
         "A classical (`bit`, `uint` or `bool`) parameter has no source of values: a top-level module has no caller to supply it (use a generic `const` parameter instead), and `unitary` blocks take only qubits (user-defined parameterized gates are outside the core). Since revision 6, calls to generic modules and to modules with a result are part of the core: `Ghz<3>(q);` and `let r = Teleport(q);`.";
     "E1019", "§6.2", "effect not allowed in `unitary`",
         "A `unitary` block admits only effect U: no allocation, measurement, discard/reset, classical control, communication, reconfiguration or observation.";
+    "E1020", "§11 (rev. 7)", "elaboration limit exceeded",
+        "Elaboration unrolls `for` loops and inlines calls; it stops after 1048576 steps (statements, loop iterations and operations emitted), so that a short source cannot exhaust time or memory in the checker, the language server or the MCP server. Reduce loop ranges or register sizes, or split the computation.";
     "E2001", "§6.2", "interaction without viable realization",
         "The fabric offers no realization for this operation (gate not native and not decomposable, or sites not connected).";
     "E2002", "§6.2", "coupler does not exist",

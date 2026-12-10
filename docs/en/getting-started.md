@@ -101,7 +101,7 @@ Bell@AdaptiveLine  optimal (two_qubit_gates = 1; gate-by-gate synthesis: …)
     line 9   coupler         coupler 0<->3 switched on
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 ```
 
 How to read this:

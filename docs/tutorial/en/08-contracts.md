@@ -67,7 +67,7 @@ Bell@AdaptiveLine  optimal (two_qubit_gates = 1; gate-by-gate synthesis: each lo
     line 8   coupler         coupler 0<->3 switched on
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 ```
 
 The compiler compared 8 policies, some with and some without reconfiguration, and chose to switch the coupler on.
@@ -129,7 +129,7 @@ Bell@AdaptiveLine  best found, not proven optimal — best of all 1 placements �
     line 8   clean_transfer  2 clean transfer(s) (4 CX)
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 ```
 
 The compiler now prefers latency: instead of paying 300 ns to switch the coupler on, it brings the state of `b` next to `a` through **clean transfers**.
