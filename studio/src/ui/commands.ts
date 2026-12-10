@@ -24,6 +24,7 @@ export function commands(): Command[] {
   return [
     { id: "run", group: "QF-HDL", title: t("actions.run"), shortcut: "Ctrl+Enter", keys: (e) => mod(e) && !e.shiftKey && e.key === "Enter", run: () => void s.simulate() },
     { id: "build", group: "QF-HDL", title: t("actions.build"), shortcut: "Ctrl+Shift+Enter", keys: (e) => mod(e) && e.shiftKey && e.key === "Enter", run: () => void s.synthesize() },
+    { id: "new", group: t("actions.new"), title: t("actions.new"), shortcut: "Ctrl+N", keys: (e) => mod(e) && !e.shiftKey && e.key.toLowerCase() === "n", run: () => s.newFile() },
     { id: "open", group: t("actions.open"), title: t("actions.open"), shortcut: "Ctrl+O", keys: (e) => mod(e) && e.key.toLowerCase() === "o", run: () => void s.openFile() },
     { id: "save", group: t("actions.save"), title: t("actions.save"), shortcut: "Ctrl+S", keys: (e) => mod(e) && !e.shiftKey && e.key.toLowerCase() === "s", run: () => void s.saveFile() },
     { id: "saveAs", group: t("actions.save"), title: t("actions.saveAs"), shortcut: "Ctrl+Shift+S", keys: (e) => mod(e) && e.shiftKey && e.key.toLowerCase() === "s", run: () => void s.saveFile(true) },

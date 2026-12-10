@@ -1,0 +1,11 @@
+qfhdl 0.1;
+
+// A new QF-HDL program. Replace this module with your own,
+// then add a `fabric` and a `deploy` to synthesize it.
+module Main() -> bit {
+    qubit q;
+    h q;
+    let result = measure q;
+    discard q;
+    return result;
+}
