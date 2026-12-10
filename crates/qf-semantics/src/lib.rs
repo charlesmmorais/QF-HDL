@@ -56,13 +56,89 @@ impl Analysis {
     }
 }
 
-/// Generic instantiations requested by `deploy` declarations, per module.
+/// Resolve the targets of every `deploy` and collect the generic
+/// instantiations it requests, per module.
+///
+/// The module and the fabric must be declared in the file, and the number of
+/// generic arguments must match the module's (E4005, the same diagnostics
+/// `qf build` reports), so that `check`, the editor and `build` agree on which
+/// files are valid. A deployment that fails any of these requests no instance.
 fn deploy_instances(file: &File, diags: &mut Vec<Diagnostic>) -> BTreeMap<String, Vec<Vec<u64>>> {
     let mut out: BTreeMap<String, Vec<Vec<u64>>> = BTreeMap::new();
+    let fabrics: Vec<&str> = file
+        .decls
+        .iter()
+        .filter_map(|d| match d {
+            Decl::Fabric(f) => Some(f.name.name.as_str()),
+            _ => None,
+        })
+        .collect();
     for d in &file.decls {
         let Decl::Deploy(dep) = d else { continue };
-        let mut args = Vec::new();
         let mut ok = true;
+
+        let module = file.decls.iter().find_map(|d| match d {
+            Decl::Module(m) if m.name.name == dep.module.name => Some(m),
+            _ => None,
+        });
+        if module.is_none() {
+            let mut d = Diagnostic::error(
+                "E4005",
+                format!("module `{}` is not declared", dep.module.name),
+            )
+            .with_primary(dep.module.span, "unknown module")
+            .with_rule("§7.2 a deployment instantiates a module of the file");
+            let unitary = file
+                .decls
+                .iter()
+                .any(|d| matches!(d, Decl::Unitary(u) if u.name.name == dep.module.name));
+            if unitary {
+                d = d.with_note(format!(
+                    "`{}` is a `unitary`; deployments instantiate modules",
+                    dep.module.name
+                ));
+            }
+            diags.push(d);
+            ok = false;
+        }
+        if !fabrics.contains(&dep.fabric.name.as_str()) {
+            let mut d = Diagnostic::error(
+                "E4005",
+                format!("fabric `{}` is not declared", dep.fabric.name),
+            )
+            .with_primary(dep.fabric.span, "unknown fabric")
+            .with_rule("§7.2 a deployment targets a fabric of the file");
+            if !fabrics.is_empty() {
+                d = d.with_note(format!("available fabrics: {}", fabrics.join(", ")));
+            }
+            diags.push(d);
+            ok = false;
+        }
+        if let Some(m) = module {
+            if dep.generic_args.len() != m.generics.len() {
+                let at = match (dep.generic_args.first(), dep.generic_args.last()) {
+                    (Some(first), Some(last)) => first.span().to(last.span()),
+                    _ => dep.module.span,
+                };
+                diags.push(
+                    Diagnostic::error(
+                        "E4005",
+                        format!(
+                            "`{}` expects {} generic argument(s), found {}",
+                            m.name.name,
+                            m.generics.len(),
+                            dep.generic_args.len()
+                        ),
+                    )
+                    .with_primary(at, "wrong number of generic arguments")
+                    .with_secondary(m.name.span, "declared here")
+                    .with_rule("§7.2 a deployment instantiates every generic constant"),
+                );
+                ok = false;
+            }
+        }
+
+        let mut args = Vec::new();
         for a in &dep.generic_args {
             match a {
                 GenericArg::Int(i) => args.push(i.value),

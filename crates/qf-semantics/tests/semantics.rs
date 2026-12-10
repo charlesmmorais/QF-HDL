@@ -679,3 +679,88 @@ fn a_pass_through_in_one_branch_does_not_leak_into_the_other() {
         "E1001",
     );
 }
+
+// ── deployment targets ──────────────────────────────────────────────────────
+
+const DEPLOY_PRELUDE: &str = "qfhdl 0.1;
+fabric Line { sites 3; connect 0 <-> 1; connect 1 <-> 2; native { h, cx, measure }; }
+module Ghz<const N: uint>() -> bit[N] {
+    qubit q[N];
+    h q[0];
+    for i in 1..N { cx q[0], q[i]; }
+    let m = measure q;
+    discard q;
+    return m;
+}
+unitary Flip(inout qubit a) { h a; }
+";
+
+/// Diagnostics of `check` on the prelude plus one deployment, as (code, message).
+fn deploy_diagnostics(deploy: &str) -> Vec<(String, String)> {
+    let src = format!("{DEPLOY_PRELUDE}{deploy}\n");
+    let p = parse(&src);
+    assert!(!p.has_errors(), "parse errors: {:?}", p.diagnostics);
+    check(&p.file)
+        .diagnostics
+        .into_iter()
+        .map(|d| (d.code, d.message))
+        .collect()
+}
+
+#[test]
+fn check_resolves_deployment_targets_like_build() {
+    // Before, `check` accepted all of these and only `qf build` reported them.
+    for (deploy, message) in [
+        ("deploy Nope on Line { }", "module `Nope` is not declared"),
+        (
+            "deploy Ghz<3> on Nowhere { }",
+            "fabric `Nowhere` is not declared",
+        ),
+        (
+            "deploy Ghz on Line { }",
+            "`Ghz` expects 1 generic argument(s), found 0",
+        ),
+        (
+            "deploy Ghz<3, 4> on Line { }",
+            "`Ghz` expects 1 generic argument(s), found 2",
+        ),
+        ("deploy Flip on Line { }", "module `Flip` is not declared"),
+    ] {
+        let got = deploy_diagnostics(deploy);
+        assert_eq!(
+            got,
+            vec![("E4005".to_string(), message.to_string())],
+            "{deploy}"
+        );
+    }
+}
+
+#[test]
+fn unknown_module_and_fabric_are_both_reported() {
+    let got = deploy_diagnostics("deploy Nope on Nowhere { }");
+    let codes: Vec<&str> = got.iter().map(|(c, _)| c.as_str()).collect();
+    assert_eq!(codes, ["E4005", "E4005"], "{got:?}");
+}
+
+#[test]
+fn a_deployment_of_a_unitary_explains_why() {
+    let src = format!("{DEPLOY_PRELUDE}deploy Flip on Line {{ }}\n");
+    let d = check(&parse(&src).file)
+        .diagnostics
+        .into_iter()
+        .find(|d| d.code == "E4005")
+        .expect("E4005");
+    assert!(
+        d.notes.iter().any(|n| n.contains("`Flip` is a `unitary`")),
+        "{:?}",
+        d.notes
+    );
+}
+
+#[test]
+fn valid_deployments_stay_clean() {
+    assert_clean(&format!("{DEPLOY_PRELUDE}deploy Ghz<3> on Line {{ }}\n"));
+    assert_clean(&format!(
+        "{DEPLOY_PRELUDE}deploy Ghz<2> on Line {{ }}\ndeploy Ghz<3> on Line {{ }}\n"
+    ));
+}
