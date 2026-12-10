@@ -11,7 +11,7 @@
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](rust-toolchain.toml)
 
-[English](README.md) · [Primeiros passos](docs/pt-BR/primeiros-passos.md) · [Especificação (manuscrito)](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) · [Histórico de mudanças](CHANGELOG.md)
+[English](README.md) · [Primeiros passos](docs/pt-BR/primeiros-passos.md) · [Especificação (manuscrito)](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) ([tradução em inglês](QF-HDL-v0.1-Research-Manuscript.md)) · [Histórico de mudanças](CHANGELOG.md)
 
 </div>
 

@@ -11,7 +11,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](rust-toolchain.toml)
 
-[Português](README.pt-BR.md) · [Getting started](docs/en/getting-started.md) · [Specification (manuscript, PT-BR)](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) · [Changelog](CHANGELOG.md)
+[Português](README.pt-BR.md) · [Getting started](docs/en/getting-started.md) · [Specification](QF-HDL-v0.1-Research-Manuscript.md) ([PT-BR, normative](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md)) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 > **Status: research prototype.** QF-HDL v0.1 is a proposed language with an experimental reference implementation.
 > It is not a ratified standard, has no stable release yet, and has not been run on quantum hardware.
-> Every claim below is backed by the test suite, within the limits stated in the [specification](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) (Appendix A.3).
+> Every claim below is backed by the test suite, within the limits stated in the [specification](QF-HDL-v0.1-Research-Manuscript.md) (Appendix A.3).
 
 ## Why QF-HDL
 
