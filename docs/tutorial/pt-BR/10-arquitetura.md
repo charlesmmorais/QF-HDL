@@ -238,6 +238,7 @@ module Chain() -> bit[5] {
 ```
 
 O arquivo `chain.qasm` pode ser aberto por outras ferramentas que leem OpenQASM 3.
+A exportação leva o veredito do verificador. Um plano refutado nunca é exportado. Um plano que o verificador não conseguiu decidir (por exemplo, um `require latency` numa malha sem durações) é exportado com a marca `NOT VERIFIED`. Com `--require-verified`, esse plano é recusado, e cada checagem indecidida é listada com o que a tornaria decidível.
 A importação produz um módulo QF-HDL comum: a malha e o contrato não fazem parte do OpenQASM e não voltam.
 
 ## Exercício

@@ -121,6 +121,7 @@ reproduced: byte-identical QFC regenerated from the source
 ```sh
 qf export examples/ghz.qfhdl --args 3              # circuito lógico
 qf export examples/bell-adaptive.qfhdl --physical  # plano físico sintetizado
+qf export examples/bell-adaptive.qfhdl --physical --require-verified  # só se o verificador o provou
 qf import programa.qasm -o programa.qfhdl          # OpenQASM 3 ou 2 → QF-HDL
 ```
 

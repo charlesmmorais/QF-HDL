@@ -6,6 +6,10 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ## [Unreleased]
 
+### Added
+
+- **Strict physical export** (#24). `qf export --physical --require-verified` (also `require_verified` in the API's `ExportTarget::Physical` and in the MCP export tool) refuses a plan the verifier could not decide, not only a refuted one. The new error `not_verified` lists each undecided check with what would make it decidable, for example declaring the missing durations. Without the flag, behaviour is unchanged: an inconclusive plan is exported marked `NOT VERIFIED`.
+
 ## [0.1.0] - 2026-12-10
 
 First release. The language specification v0.1 is frozen at manuscript revision 7: later language changes go to v0.2, and v0.1 receives only corrections of factual errors. Revision 7 records the verifier corrections listed first under Changed and Fixed, which two independent analyses of revision 6 found in the code; the EBNF is unchanged and valid programs keep their meaning.

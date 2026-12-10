@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::diagnostics::{ApiDiagnostic, Range};
 use crate::qfc_doc::{self, Inputs};
-use crate::{ApiError, schema};
+use crate::{ApiError, UndecidedCheck, schema};
 
 /// A source file, parsed and checked once; every query reuses the result.
 #[derive(Debug, Clone)]
@@ -133,7 +133,15 @@ pub enum ExportTarget {
         generic_args: Vec<u64>,
     },
     /// The physical plan of a deployment (operands are fabric sites).
-    Physical { deploy: Option<String> },
+    ///
+    /// A refuted plan is never exported. An inconclusive one is exported and
+    /// marked `NOT VERIFIED`, unless `require_verified` is set: then only a
+    /// plan the verifier proved leaves the engine.
+    Physical {
+        deploy: Option<String>,
+        #[serde(default)]
+        require_verified: bool,
+    },
 }
 
 impl Document {
@@ -482,7 +490,10 @@ impl Document {
                 module,
                 generic_args,
             } => (self.elaborate(module, generic_args)?.circuit, None),
-            ExportTarget::Physical { deploy } => {
+            ExportTarget::Physical {
+                deploy,
+                require_verified,
+            } => {
                 let b = self.build(deploy.as_deref(), &BuildOptions::default())?;
                 let (Some(plan), Some(report)) = (b.synthesis.plan, b.verification) else {
                     return Err(ApiError::NotFound {
@@ -490,7 +501,7 @@ impl Document {
                         candidates: vec![],
                     });
                 };
-                exportable(&b.deploy, &report)?;
+                exportable(&b.deploy, &report, *require_verified)?;
                 (plan.circuit, Some(report))
             }
         };
@@ -532,15 +543,54 @@ fn innermost<'a, T>(
 }
 
 /// A physical plan leaves the engine only with the verifier's verdict
-/// attached, and never once the verifier has refuted it.
-fn exportable(deploy: &str, report: &qf_verify::Report) -> Result<(), ApiError> {
-    if report.verdict == Verdict::Failed {
-        return Err(ApiError::Refuted {
+/// attached, and never once the verifier has refuted it. With
+/// `require_verified`, an inconclusive plan is refused too.
+fn exportable(
+    deploy: &str,
+    report: &qf_verify::Report,
+    require_verified: bool,
+) -> Result<(), ApiError> {
+    match report.verdict {
+        Verdict::Failed => Err(ApiError::Refuted {
             deploy: deploy.to_owned(),
             failed: checks_with(report, CheckStatus::Fail),
-        });
+        }),
+        Verdict::Verified => Ok(()),
+        _ if !require_verified => Ok(()),
+        _ => Err(ApiError::NotVerified {
+            deploy: deploy.to_owned(),
+            undecided: report
+                .checks
+                .iter()
+                .filter(|c| c.status == CheckStatus::Undecided)
+                .map(|c| UndecidedCheck {
+                    remedy: remedy(&c.name).to_owned(),
+                    check: c.name.clone(),
+                    detail: c.detail.clone(),
+                })
+                .collect(),
+        }),
     }
-    Ok(())
+}
+
+/// What makes an undecided check decidable.
+fn remedy(check: &str) -> &'static str {
+    let metric = check.strip_prefix("require ").and_then(|r| {
+        r.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .next()
+    });
+    match metric {
+        Some("latency") => "declare a `duration` in the fabric for every operation the plan uses",
+        Some("risk") => "declare an `error` rate in the fabric for every operation the plan uses",
+        Some("swaps") => {
+            "the verifier cannot attribute routing SWAPs from the physical plan; constrain `two_qubit_gates` instead"
+        }
+        Some(_) => "state the requirement on a metric the verifier recomputes",
+        None if check == "instrument equivalence" => {
+            "reduce the program below the verifier's resource limits (qubits including references, measurement branches)"
+        }
+        None => "see the verification report for this check",
+    }
 }
 
 fn checks_with(report: &qf_verify::Report, status: CheckStatus) -> Vec<String> {
@@ -622,16 +672,63 @@ mod tests {
                 ("instrument equivalence", CheckStatus::Fail),
             ],
         );
-        assert_eq!(
-            exportable("Bell@Line", &r),
-            Err(ApiError::Refuted {
-                deploy: "Bell@Line".into(),
-                failed: vec!["instrument equivalence".into()],
-            })
-        );
-        for verdict in [Verdict::Verified, Verdict::Inconclusive] {
-            assert_eq!(exportable("Bell@Line", &report(verdict, &[])), Ok(()));
+        for strict in [false, true] {
+            assert_eq!(
+                exportable("Bell@Line", &r, strict),
+                Err(ApiError::Refuted {
+                    deploy: "Bell@Line".into(),
+                    failed: vec!["instrument equivalence".into()],
+                })
+            );
         }
+        for verdict in [Verdict::Verified, Verdict::Inconclusive] {
+            assert_eq!(
+                exportable("Bell@Line", &report(verdict, &[]), false),
+                Ok(())
+            );
+        }
+        assert_eq!(
+            exportable("Bell@Line", &report(Verdict::Verified, &[]), true),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn require_verified_refuses_an_inconclusive_plan_and_says_how_to_decide_it() {
+        let r = report(
+            Verdict::Inconclusive,
+            &[
+                ("connectivity", CheckStatus::Pass),
+                ("require latency <= 2us", CheckStatus::Undecided),
+                ("require risk < 0.1", CheckStatus::Undecided),
+                ("require swaps == 0", CheckStatus::Undecided),
+                ("instrument equivalence", CheckStatus::Undecided),
+            ],
+        );
+        let Err(ApiError::NotVerified { deploy, undecided }) = exportable("Bell@Line", &r, true)
+        else {
+            panic!("an inconclusive plan must be refused when verification is required");
+        };
+        assert_eq!(deploy, "Bell@Line");
+        let checks: Vec<&str> = undecided.iter().map(|u| u.check.as_str()).collect();
+        assert_eq!(
+            checks,
+            [
+                "require latency <= 2us",
+                "require risk < 0.1",
+                "require swaps == 0",
+                "instrument equivalence"
+            ]
+        );
+        assert!(undecided[0].remedy.contains("`duration`"));
+        assert!(undecided[1].remedy.contains("`error`"));
+        assert!(undecided[2].remedy.contains("two_qubit_gates"));
+        assert!(undecided[3].remedy.contains("resource limits"));
+        let message = ApiError::NotVerified { deploy, undecided }.to_string();
+        assert!(
+            message.contains("could not decide require latency <= 2us"),
+            "{message}"
+        );
     }
 
     #[test]

@@ -67,6 +67,13 @@ impl Ctx {
                 (ApiError::Interop(ie), _) => {
                     eprintln!("{} {ie}", self.paint.red("error:"));
                 }
+                (ApiError::NotVerified { undecided, .. }, _) => {
+                    eprintln!("{} {e}", self.paint.red("error:"));
+                    for u in undecided {
+                        eprintln!("  {}: {}", u.check, u.detail);
+                        eprintln!("    help: {}", u.remedy);
+                    }
+                }
                 _ => eprintln!("{} {e}", self.paint.red("error:")),
             }
         }
@@ -372,12 +379,21 @@ fn dispatch(ctx: &Ctx, cmd: Command) -> Outcome {
             instance,
             deploy,
             physical,
+            require_verified,
             reset,
             output,
         } => {
             let doc = load(&file)?;
             let target = if physical || deploy.is_some() {
-                ExportTarget::Physical { deploy }
+                ExportTarget::Physical {
+                    deploy,
+                    require_verified,
+                }
+            } else if require_verified {
+                return Err(Failure::Usage(
+                    "--require-verified applies to a physical export (--physical or --deploy)"
+                        .into(),
+                ));
             } else {
                 let module =
                     module_of(&doc, &instance).map_err(|e| ctx.api_error(e, Some(&doc)))?;
