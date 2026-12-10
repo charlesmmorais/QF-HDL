@@ -9,8 +9,8 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 ### Added
 
 - **Studio: New file** (#23). A *New* button and Ctrl+N open an untitled buffer with a minimal valid program; the first Save asks where to save. New, Open, Examples and OpenQASM import now ask before discarding unsaved changes.
-- **Strict physical export** (#24). `qf export --physical --require-verified` (also `require_verified` in the API's `ExportTarget::Physical` and in the MCP export tool) refuses a plan the verifier could not decide, not only a refuted one. The new error `not_verified` lists each undecided check with what would make it decidable, for example declaring the missing durations. Without the flag, behaviour is unchanged: an inconclusive plan is exported marked `NOT VERIFIED`.
 - **Studio: shots and seed** (#23). Two toolbar fields set the number of samples (1 to 1,000,000) and the sampler seed. They are validated and persisted between sessions.
+- **Strict physical export** (#24). `qf export --physical --require-verified` (also `require_verified` in the API's `ExportTarget::Physical` and in the MCP export tool) refuses a plan the verifier could not decide, not only a refuted one. The new error `not_verified` lists each undecided check with what would make it decidable, for example declaring the missing durations. Without the flag, behaviour is unchanged: an inconclusive plan is exported marked `NOT VERIFIED`.
 
 ### Changed
 
