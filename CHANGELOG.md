@@ -6,6 +6,10 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ## [Unreleased]
 
+### Changed
+
+- **The specification manuscripts moved to `docs/spec/`** (`docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md`, normative, and its English translation `docs/spec/QF-HDL-v0.1-Research-Manuscript.md`), next to the guides and the tutorial. Their content is unchanged. Links to the old root paths on `main` no longer resolve; links that point to the `v0.1.0` tag still do.
+
 ## [0.1.0] - 2026-12-10
 
 First release. The language specification v0.1 is frozen at manuscript revision 7: later language changes go to v0.2, and v0.1 receives only corrections of factual errors. Revision 7 records the verifier corrections listed first under Changed and Fixed, which two independent analyses of revision 6 found in the code; the EBNF is unchanged and valid programs keep their meaning.

@@ -283,7 +283,7 @@ There is no single answer: this is the kind of question QF-HDL was built to help
 
 - **QF Studio** ([`studio/`](../../../studio/README.md)): the same analyses, with views of the fabric, the timeline, the circuit and the state, and a Learn mode with graded exercises.
 - **AI agents:** `qf mcp` exposes the same tools to assistants compatible with the Model Context Protocol (manuscript §13), with the same verification.
-- **The specification:** the [manuscript](../../../QF-HDL-v0.1-Research-Manuscript.md) details the semantics (§6), synthesis (§7), the research hypotheses (§14) and the roadmap (§15).
+- **The specification:** the [manuscript](../../spec/QF-HDL-v0.1-Research-Manuscript.md) details the semantics (§6), synthesis (§7), the research hypotheses (§14) and the roadmap (§15).
 - **Contributing:** see [CONTRIBUTING.md](../../../CONTRIBUTING.md). Questions about the specification have their own issue form.
 
 ## Summary

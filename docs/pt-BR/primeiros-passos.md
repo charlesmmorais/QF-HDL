@@ -3,7 +3,7 @@
 *[English version](../en/getting-started.md)*
 
 Este guia vai da instalação até uma síntese verificada e reprodutível em cerca de quinze minutos.
-A referência normativa é o [manuscrito da especificação](../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md), que também tem [tradução em inglês](../../QF-HDL-v0.1-Research-Manuscript.md); este guia pode ser lido sozinho.
+A referência normativa é o [manuscrito da especificação](../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md), que também tem [tradução em inglês](../spec/QF-HDL-v0.1-Research-Manuscript.md); este guia pode ser lido sozinho.
 
 ## 1. Instalar
 

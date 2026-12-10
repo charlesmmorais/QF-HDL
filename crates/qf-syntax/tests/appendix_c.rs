@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 fn manuscript() -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md");
+        .join("../../docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md");
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
 }
 

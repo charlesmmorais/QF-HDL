@@ -148,7 +148,7 @@ def explain(c: Case, known: list[dict], parser, pp) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--qf", type=Path, required=True, help="path to the qf binary")
-    ap.add_argument("--manuscript", type=Path, default=ROOT / "QF-HDL-v0.1-Manuscrito-de-Pesquisa.md")
+    ap.add_argument("--manuscript", type=Path, default=ROOT / "docs" / "spec" / "QF-HDL-v0.1-Manuscrito-de-Pesquisa.md")
     ap.add_argument("--mutations", type=int, default=400)
     ap.add_argument("--seed", type=int, default=20260)
     ap.add_argument("--report", type=Path, help="write a JSON report here")
