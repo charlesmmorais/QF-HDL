@@ -16,7 +16,7 @@ const MANUSCRIPTS: [&str; 2] = [
 
 fn manuscript(name: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
+        .join("../../docs/spec")
         .join(name);
     std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("{}: {e}", path.display()))

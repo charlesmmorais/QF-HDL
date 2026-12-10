@@ -11,7 +11,7 @@
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](rust-toolchain.toml)
 
-[English](README.md) · [Primeiros passos](docs/pt-BR/primeiros-passos.md) · [Tutorial](docs/tutorial/pt-BR/README.md) · [Manual de referência](docs/manual/pt-BR/README.md) · [Especificação (manuscrito)](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) ([tradução em inglês](QF-HDL-v0.1-Research-Manuscript.md)) · [Histórico de mudanças](CHANGELOG.md)
+[English](README.md) · [Primeiros passos](docs/pt-BR/primeiros-passos.md) · [Tutorial](docs/tutorial/pt-BR/README.md) · [Manual de referência](docs/manual/pt-BR/README.md) · [Especificação (manuscrito)](docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) ([tradução em inglês](docs/spec/QF-HDL-v0.1-Research-Manuscript.md)) · [Histórico de mudanças](CHANGELOG.md)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 > **Estado: protótipo de pesquisa.** A QF-HDL v0.1 é uma linguagem proposta, com uma implementação de referência experimental.
 > Não é padrão ratificado, ainda não tem release estável e não foi executada em hardware quântico.
-> Cada afirmação abaixo é coberta pela suíte de testes, nos limites declarados na [especificação](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) (Apêndice A.3).
+> Cada afirmação abaixo é coberta pela suíte de testes, nos limites declarados na [especificação](docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) (Apêndice A.3).
 
 ## Por que QF-HDL
 

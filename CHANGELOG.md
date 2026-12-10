@@ -15,6 +15,7 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ### Changed
 
+- **The specification manuscripts moved to `docs/spec/`** (`docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md`, normative, and its English translation `docs/spec/QF-HDL-v0.1-Research-Manuscript.md`), next to the guides and the tutorial. Their content is unchanged. Links to the old root paths on `main` no longer resolve; links that point to the `v0.1.0` tag still do.
 - **One default seed.** The desktop Studio sampled with seed 7, while `qf run`, the MCP server and the Studio's browser preview use 85961500. The Studio now uses 85961500 too. A test checks that the Studio's defaults equal the engine's, and that the Studio and `qf run` sample identical counts for the same program, shots and seed, on every bundled example.
 
 ## [0.1.0] - 2026-12-10
