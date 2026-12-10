@@ -11,6 +11,8 @@ import { applyEdits, placeEdit, reorderPrefers, type Block, type TextEdit } from
 import { utf16Offset } from "../lib/positions";
 import type { FileSystemPort } from "../platform/files";
 import { EXAMPLES } from "./examples";
+import NEW_FILE from "./new-file.qfhdl?raw";
+import RUN_DEFAULTS from "./run-defaults.json";
 
 export type PanelId = "fabric" | "strategies" | "timeline" | "circuit" | "inspector" | "measurement" | "evidence";
 export type Theme = "dark" | "light";
@@ -31,6 +33,22 @@ export interface Highlight {
 
 const ANALYZE_DELAY_MS = 220;
 const THEME_KEY = "qf.studio.theme";
+const RUN_KEY = "qf.studio.run";
+
+/** Sampling defaults, shared with the engine (`qf run`) and checked by a test. */
+export const DEFAULT_SHOTS: number = RUN_DEFAULTS.shots;
+export const DEFAULT_SEED: number = RUN_DEFAULTS.seed;
+/** The Studio's own cap; the engine allows more, but the UI stays responsive. */
+export const MAX_SHOTS: number = RUN_DEFAULTS.maxShots;
+/** Seeds are exact up to 2^53 − 1 in JavaScript. */
+export const MAX_SEED = Number.MAX_SAFE_INTEGER;
+
+/** Name of a buffer that was never saved. */
+export const UNTITLED = "untitled.qfhdl";
+export const NEW_FILE_SOURCE: string = NEW_FILE.replace(/\r\n/g, "\n");
+
+export const validShots = (n: number) => Number.isInteger(n) && n >= 1 && n <= MAX_SHOTS;
+export const validSeed = (n: number) => Number.isInteger(n) && n >= 0 && n <= MAX_SEED;
 
 interface State {
   engine: EngineClient | null;
@@ -72,6 +90,8 @@ interface State {
   /** Physical-circuit op path selected in the timeline or circuit view. */
   selectedPath: number[] | null;
   notices: Notice[];
+  /** An action that would discard unsaved changes, waiting for confirmation. */
+  pendingDiscard: (() => void) | null;
 }
 
 interface Actions {
@@ -80,6 +100,9 @@ interface Actions {
   edit(edits: TextEdit[]): void;
   selectModule(module: string): void;
   setArgs(args: number[]): void;
+  /** Ignored unless valid; persisted between sessions. */
+  setShots(shots: number): void;
+  setSeed(seed: number): void;
   selectDeploy(deploy: string): void;
   simulate(): Promise<void>;
   synthesize(): Promise<void>;
@@ -87,10 +110,17 @@ interface Actions {
   reorderObjectives(order: string[]): void;
   explain(code: string): Promise<void>;
   closeExplanation(): void;
+  newFile(): void;
+  /** Run `action` now, or after confirmation if it would discard unsaved changes. */
+  whenSafe(action: () => void): void;
+  confirmDiscard(): void;
+  cancelDiscard(): void;
   openFile(): Promise<void>;
   saveFile(as?: boolean): Promise<void>;
   loadExample(id: string): void;
   importOpenQasm(): Promise<void>;
+  /** The import itself, once unsaved changes may be discarded. */
+  _importOpenQasm(): Promise<void>;
   exportOpenQasm(physical: boolean): Promise<void>;
   closeExported(): void;
   saveQfc(): Promise<void>;
@@ -115,6 +145,23 @@ function initialTheme(): Theme {
   const saved = typeof localStorage !== "undefined" ? localStorage.getItem(THEME_KEY) : null;
   if (saved === "dark" || saved === "light") return saved;
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function initialRun(): { shots: number; seed: number } {
+  try {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem(RUN_KEY) : null;
+    const v = saved ? (JSON.parse(saved) as { shots?: unknown; seed?: unknown }) : {};
+    return {
+      shots: typeof v.shots === "number" && validShots(v.shots) ? v.shots : DEFAULT_SHOTS,
+      seed: typeof v.seed === "number" && validSeed(v.seed) ? v.seed : DEFAULT_SEED,
+    };
+  } catch {
+    return { shots: DEFAULT_SHOTS, seed: DEFAULT_SEED };
+  }
+}
+
+function saveRun(shots: number, seed: number) {
+  if (typeof localStorage !== "undefined") localStorage.setItem(RUN_KEY, JSON.stringify({ shots, seed }));
 }
 
 function describe(e: unknown): { title: string; detail?: string } {
@@ -189,8 +236,7 @@ export const useStudio = create<Store>()((set, get) => {
     module: null,
     args: [],
     deploy: null,
-    shots: 1024,
-    seed: 7,
+    ...initialRun(),
     run: null,
     circuit: null,
     build: null,
@@ -207,6 +253,7 @@ export const useStudio = create<Store>()((set, get) => {
     highlight: null,
     selectedPath: null,
     notices: [],
+    pendingDiscard: null,
 
     async boot(engine, files) {
       set({ engine, files });
@@ -236,6 +283,16 @@ export const useStudio = create<Store>()((set, get) => {
       set({ module, args: c ? (c.instances[0] ?? c.generics.map(() => 2)) : [] });
     },
     setArgs: (args) => set({ args }),
+    setShots(shots) {
+      if (!validShots(shots)) return;
+      set({ shots });
+      saveRun(shots, get().seed);
+    },
+    setSeed(seed) {
+      if (!validSeed(seed)) return;
+      set({ seed });
+      saveRun(get().shots, seed);
+    },
     selectDeploy: (deploy) => set({ deploy }),
 
     simulate: () =>
@@ -294,10 +351,33 @@ export const useStudio = create<Store>()((set, get) => {
     },
     closeExplanation: () => set({ explanation: null }),
 
+    whenSafe(action) {
+      if (get().dirty) set({ pendingDiscard: action });
+      else action();
+    },
+    confirmDiscard() {
+      const action = get().pendingDiscard;
+      set({ pendingDiscard: null });
+      action?.();
+    },
+    cancelDiscard: () => set({ pendingDiscard: null }),
+
+    newFile() {
+      get().whenSafe(() => {
+        set({ run: null, circuit: null, build: null, fabricView: null, resultsSource: null, module: null, deploy: null });
+        // An untitled buffer has no path, so the first Save asks where to save.
+        get().setSource(NEW_FILE_SOURCE, { external: true, name: UNTITLED, path: undefined, dirty: false });
+      });
+    },
+
     async openFile() {
-      const { files } = get();
-      const f = await files?.open([{ name: "QF-HDL", extensions: ["qfhdl", "qf"] }]);
-      if (f) get().setSource(f.text.replace(/\r\n/g, "\n"), { external: true, name: f.name, path: f.path, dirty: false });
+      get().whenSafe(() => {
+        void (async () => {
+          const { files } = get();
+          const f = await files?.open([{ name: "QF-HDL", extensions: ["qfhdl", "qf"] }]);
+          if (f) get().setSource(f.text.replace(/\r\n/g, "\n"), { external: true, name: f.name, path: f.path, dirty: false });
+        })();
+      });
     },
 
     async saveFile(as = false) {
@@ -313,11 +393,16 @@ export const useStudio = create<Store>()((set, get) => {
     loadExample(id) {
       const ex = EXAMPLES.find((e) => e.id === id);
       if (!ex) return;
-      set({ run: null, circuit: null, build: null, fabricView: null, resultsSource: null, module: null, deploy: null });
-      get().setSource(ex.source, { external: true, name: ex.file, path: undefined, dirty: false });
+      get().whenSafe(() => {
+        set({ run: null, circuit: null, build: null, fabricView: null, resultsSource: null, module: null, deploy: null });
+        get().setSource(ex.source, { external: true, name: ex.file, path: undefined, dirty: false });
+      });
     },
 
-    importOpenQasm: () =>
+    importOpenQasm: async () =>
+      get().whenSafe(() => void get()._importOpenQasm()),
+
+    _importOpenQasm: () =>
       guarded("building", async () => {
         const { engine, files } = get();
         const f = await files?.open([{ name: "OpenQASM", extensions: ["qasm"] }]);

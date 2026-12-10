@@ -42,6 +42,29 @@ export function ExplanationDialog() {
   );
 }
 
+/** Asks before an action replaces a buffer with unsaved changes. */
+export function DiscardDialog() {
+  const { t } = useTranslation();
+  const pending = useStudio((s) => s.pendingDiscard);
+  const fileName = useStudio((s) => s.fileName);
+  const confirm = useStudio((s) => s.confirmDiscard);
+  const cancel = useStudio((s) => s.cancelDiscard);
+  if (!pending) return null;
+  return (
+    <Modal title={t("discard.title")} onClose={cancel}>
+      <p>{t("discard.body", { file: fileName })}</p>
+      <div className="row">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={cancel} autoFocus>
+          {t("discard.cancel")}
+        </button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={confirm}>
+          {t("discard.confirm")}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export function ExportDialog() {
   const { t } = useTranslation();
   const x = useStudio((s) => s.exported);

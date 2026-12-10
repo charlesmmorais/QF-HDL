@@ -1,9 +1,9 @@
-import { BookOpen, Command, Cpu, FileDown, FolderOpen, Languages, Moon, Play, Save, Sun } from "lucide-react";
+import { BookOpen, Command, Cpu, FileDown, FilePlus, FolderOpen, Languages, Moon, Play, Save, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { LANGUAGES } from "../i18n";
 import { EXAMPLES } from "../state/examples";
-import { useStudio } from "../state/store";
+import { MAX_SHOTS, useStudio, validSeed, validShots } from "../state/store";
 
 export function Toolbar() {
   const { t, i18n } = useTranslation();
@@ -12,6 +12,8 @@ export function Toolbar() {
   const current = modules.find((m) => m.name === s.module);
   const deploys = s.analysis?.check.deploys ?? [];
   const blocked = (s.analysis?.check.errors ?? 0) > 0;
+  // The replay engine returns recorded runs, so shots and seed would not apply.
+  const native = s.engineInfo?.kind !== "replay";
 
   return (
     <header className="toolbar" role="toolbar" aria-label="QF Studio">
@@ -26,6 +28,9 @@ export function Toolbar() {
         {s.dirty && <span className="dirty" title={t("toolbar.unsaved")} aria-label={t("toolbar.unsaved")} />}
       </div>
       <div className="group">
+        <button type="button" className="icon-btn" onClick={() => s.newFile()} title={`${t("actions.new")} (Ctrl+N)`} aria-label={t("actions.new")}>
+          <FilePlus size={16} />
+        </button>
         <button type="button" className="icon-btn" onClick={() => void s.openFile()} title={`${t("actions.open")} (Ctrl+O)`} aria-label={t("actions.open")}>
           <FolderOpen size={16} />
         </button>
@@ -72,6 +77,16 @@ export function Toolbar() {
             />
           </label>
         )}
+        <NumberField
+          label={t("toolbar.shots")}
+          title={native ? t("toolbar.shotsHelp", { max: MAX_SHOTS.toLocaleString(i18n.language) }) : t("toolbar.replayOnly")}
+          value={s.shots}
+          valid={validShots}
+          onCommit={s.setShots}
+          disabled={!native}
+          className="shots"
+        />
+        <NumberField label={t("toolbar.seed")} title={native ? t("toolbar.seedHelp") : t("toolbar.replayOnly")} value={s.seed} valid={validSeed} onCommit={s.setSeed} disabled={!native} className="seed" />
         <button type="button" className="btn btn-primary" onClick={() => void s.simulate()} disabled={blocked || !s.module || s.busy === "running"} title={`${t("actions.run")} (Ctrl+Enter)`}>
           <Play size={15} /> {t("actions.run")}
         </button>
@@ -116,5 +131,45 @@ export function Toolbar() {
         </label>
       </div>
     </header>
+  );
+}
+
+/** A numeric input committed on blur or Enter; an invalid entry reverts. */
+function NumberField({
+  label,
+  title,
+  value,
+  valid,
+  onCommit,
+  disabled,
+  className,
+}: {
+  label: string;
+  title: string;
+  value: number;
+  valid: (n: number) => boolean;
+  onCommit: (n: number) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <label className="field" title={title}>
+      <span>{label}</span>
+      <input
+        className={`input ${className ?? ""}`}
+        inputMode="numeric"
+        defaultValue={String(value)}
+        key={value}
+        disabled={disabled}
+        aria-label={`${label}: ${title}`}
+        onBlur={(e) => {
+          const text = e.target.value.trim().replace(/[\s_]/g, "");
+          const n = /^\d+$/.test(text) ? Number(text) : NaN;
+          if (valid(n)) onCommit(n);
+          e.target.value = String(valid(n) ? n : value);
+        }}
+        onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+      />
+    </label>
   );
 }

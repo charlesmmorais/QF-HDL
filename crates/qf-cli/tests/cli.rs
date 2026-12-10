@@ -202,6 +202,57 @@ fn openqasm_round_trip_through_the_cli() {
 }
 
 #[test]
+fn require_verified_refuses_an_inconclusive_physical_export() {
+    let d = workdir("strict-export");
+    // TinyLine declares no durations, so `require latency` cannot be decided.
+    let undecidable = BELL.replace(
+        "prefer minimize two_qubit_gates;",
+        "require latency <= 2us; prefer minimize two_qubit_gates;",
+    );
+    std::fs::write(d.join("bell.qf"), BELL).unwrap();
+    std::fs::write(d.join("undecided.qf"), undecidable).unwrap();
+
+    let verified = qf(
+        &d,
+        &["export", "bell.qf", "--physical", "--require-verified"],
+    );
+    assert_eq!(code(&verified), 0, "{}", stderr(&verified));
+    assert!(stdout(&verified).contains("verified by the independent verifier"));
+
+    let lenient = qf(&d, &["export", "undecided.qf", "--physical"]);
+    assert_eq!(code(&lenient), 0, "{}", stderr(&lenient));
+    assert!(stdout(&lenient).contains("NOT VERIFIED"));
+
+    let strict = qf(
+        &d,
+        &["export", "undecided.qf", "--physical", "--require-verified"],
+    );
+    assert_eq!(code(&strict), 1);
+    assert!(stdout(&strict).is_empty(), "nothing is exported");
+    let err = stderr(&strict);
+    assert!(
+        err.contains("could not decide require latency <= 2us"),
+        "{err}"
+    );
+    assert!(err.contains("help: declare a `duration`"), "{err}");
+
+    let j = qf(
+        &d,
+        &[
+            "export",
+            "undecided.qf",
+            "--physical",
+            "--require-verified",
+            "--json",
+        ],
+    );
+    assert_eq!(json(&j)["kind"], "not_verified");
+
+    let logical = qf(&d, &["export", "bell.qf", "--require-verified"]);
+    assert_eq!(code(&logical), 2);
+}
+
+#[test]
 fn usage_errors_exit_with_two() {
     let d = workdir("usage");
     std::fs::write(d.join("bell.qf"), BELL).unwrap();

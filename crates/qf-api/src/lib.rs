@@ -84,6 +84,20 @@ pub enum ApiError {
     /// The independent verifier refuted the plan, so it is not exported.
     #[error("`{deploy}`: the verifier refuted the plan ({}); a refuted plan is not exported", failed.join(", "))]
     Refuted { deploy: String, failed: Vec<String> },
+    /// Verification was required, and the verifier could not decide the plan.
+    #[error("`{deploy}`: the verifier could not decide {}; a verified plan was required", undecided.iter().map(|u| u.check.as_str()).collect::<Vec<_>>().join(", "))]
+    NotVerified {
+        deploy: String,
+        undecided: Vec<UndecidedCheck>,
+    },
+}
+
+/// A verification check left undecided, and what would make it decidable.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct UndecidedCheck {
+    pub check: String,
+    pub detail: String,
+    pub remedy: String,
 }
 
 impl ApiError {

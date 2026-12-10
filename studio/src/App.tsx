@@ -13,7 +13,7 @@ import { StrategiesPanel } from "./panels/StrategiesPanel";
 import { TimelinePanel } from "./panels/TimelinePanel";
 import { selectStale, useStudio, type PanelId } from "./state/store";
 import { installShortcuts } from "./ui/commands";
-import { ExplanationDialog, ExportDialog } from "./ui/Dialogs";
+import { DiscardDialog, ExplanationDialog, ExportDialog } from "./ui/Dialogs";
 import { Palette } from "./ui/Palette";
 import { Problems } from "./ui/Problems";
 import { Toolbar } from "./ui/Toolbar";
@@ -107,6 +107,7 @@ export function App() {
       <Palette />
       <ExplanationDialog />
       <ExportDialog />
+      <DiscardDialog />
       <Notices />
     </div>
   );

@@ -256,6 +256,32 @@ mod tests {
     }
 
     #[test]
+    fn strict_export_refuses_an_undecided_plan() {
+        // No durations, so `require latency` is undecidable: inconclusive.
+        let src = format!(
+            "{BELL}\nfabric L {{ sites 2; connect 0 <-> 1; native {{ h, cx, measure }}; }}\ndeploy Bell on L {{ require latency <= 2us; }}\n"
+        );
+        let lenient = call(
+            "qfhdl_export_openqasm",
+            json!({ "source": src, "physical": true }),
+        );
+        assert_eq!(lenient["isError"], false, "{lenient}");
+        let strict = call(
+            "qfhdl_export_openqasm",
+            json!({ "source": src, "physical": true, "require_verified": true }),
+        );
+        assert_eq!(strict["isError"], true, "{strict}");
+        let e = &strict["structuredContent"];
+        assert_eq!(e["kind"], "not_verified");
+        assert_eq!(e["undecided"][0]["check"], "require latency <= 2us");
+        let logical = call(
+            "qfhdl_export_openqasm",
+            json!({ "source": BELL, "require_verified": true }),
+        );
+        assert_eq!(logical["structuredContent"]["kind"], "invalid");
+    }
+
+    #[test]
     fn serve_speaks_newline_delimited_json() {
         let input = b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\nnot json\n\n{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n";
         let mut out = Vec::new();

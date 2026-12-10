@@ -238,6 +238,7 @@ module Chain() -> bit[5] {
 ```
 
 The file `chain.qasm` can be opened by other tools that read OpenQASM 3.
+The export carries the verifier's verdict. A refuted plan is never exported. A plan the verifier could not decide (for instance a `require latency` on a fabric without durations) is exported marked `NOT VERIFIED`. With `--require-verified`, such a plan is refused instead, and every undecided check is listed with what would make it decidable.
 The import yields an ordinary QF-HDL module: the fabric and the contract are not part of OpenQASM and do not come back.
 
 ## Exercise
