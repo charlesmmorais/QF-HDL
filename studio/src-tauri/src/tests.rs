@@ -25,6 +25,18 @@ fn window() -> WebviewWindow<tauri::test::MockRuntime> {
         .expect("mock window")
 }
 
+/// The origin of the bundled frontend, as each platform's webview reports it.
+/// The ACL only lets local origins call app commands, so a request from the
+/// other platform's origin would be rejected as remote.
+fn local_origin() -> tauri::Url {
+    let origin = if cfg!(any(windows, target_os = "android")) {
+        "http://tauri.localhost"
+    } else {
+        "tauri://localhost"
+    };
+    origin.parse().expect("valid origin")
+}
+
 fn invoke(
     w: &WebviewWindow<tauri::test::MockRuntime>,
     cmd: &str,
@@ -36,7 +48,7 @@ fn invoke(
             cmd: cmd.into(),
             callback: tauri::ipc::CallbackFn(0),
             error: tauri::ipc::CallbackFn(1),
-            url: "http://tauri.localhost".parse().unwrap(),
+            url: local_origin(),
             body: tauri::ipc::InvokeBody::Json(body),
             headers: Default::default(),
             invoke_key: INVOKE_KEY.to_string(),

@@ -16,7 +16,7 @@ Contributions are judged on correctness, clarity and honesty of claims as much a
 
 | Tool | Version |
 |---|---|
-| Rust | stable, pinned by `rust-toolchain.toml` (MSRV 1.85 for the workspace, 1.88 for the Studio backend) |
+| Rust | stable, pinned by `rust-toolchain.toml` (MSRV 1.85 for the workspace, 1.94 for the Studio backend) |
 | Node.js | ≥ 22 |
 | pnpm | the version in `studio/package.json` (`packageManager`) |
 | uv | for the conformance suite (Python and `pyparsing` are fetched automatically) |
