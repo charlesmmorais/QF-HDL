@@ -171,5 +171,5 @@ failed: 4 error(s), 0 warning(s); 3 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Especificação
 
-- Manuscrito, [§5.4 Hierarquia e reversibilidade](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#54-hierarquia-e-reversibilidade).
-- Manuscrito, [§6.2 Propriedade linear](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#62-propriedade-linear): efeitos admitidos em `unitary`.
+- Manuscrito, [§5.4 Hierarquia e reversibilidade](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#54-hierarquia-e-reversibilidade).
+- Manuscrito, [§6.2 Propriedade linear](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#62-propriedade-linear): efeitos admitidos em `unitary`.

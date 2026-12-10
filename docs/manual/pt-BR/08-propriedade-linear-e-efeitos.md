@@ -158,5 +158,5 @@ A qubit was used after its capability ended (discard, transfer with `in`, or ret
 
 ## Especificação
 
-- Manuscrito, [§6.2 Propriedade linear](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#62-propriedade-linear): julgamento, efeitos, diagnósticos e escopo formal (revisão 5).
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): `in`, `inout` e resultados de chamadas (revisão 6).
+- Manuscrito, [§6.2 Propriedade linear](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#62-propriedade-linear): julgamento, efeitos, diagnósticos e escopo formal (revisão 5).
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): `in`, `inout` e resultados de chamadas (revisão 6).

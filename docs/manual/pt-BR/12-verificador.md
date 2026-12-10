@@ -49,7 +49,7 @@ O veredito é separado do rótulo de qualidade do [capítulo 11](11-resultados-d
 |---|---|---|---|
 | Código de saída de `qf build` | 0 | 1 | 1 |
 | Arquivo QFC | escrito | escrito, com o veredito | não escrito |
-| Exportação física ([capítulo 14](14-openqasm.md#exportação-física)) | comentário "verified" | marcada NOT VERIFIED, com entrada `loss` | recusada |
+| Exportação física ([capítulo 14](14-openqasm.md#exportação-física)) | comentário "verified" | marcada NOT VERIFIED, com entrada `loss`; recusada com `--require-verified` | recusada |
 
 Na saída em texto de `qf build`, a linha `verifier` traz o veredito e o número de verificações, seguida de cada verificação que não passou. No JSON, o objeto `verification` (esquema `qf.verify.v1`) traz `verdict`, `checks` (nome, estado e detalhe), `recomputed` (as métricas recalculadas: `qubits`, `two_qubit_gates`, `gates`, `configures`, `depth`, `latency`, `risk`, `preserve_layout`), `requirements`, `assumptions` e `method`.
 
@@ -127,5 +127,5 @@ A restrição aparece com ✔ na linha `require`, que mostra a avaliação do si
 
 ## Especificação
 
-- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisões 5 e 7, limites e independência do verificador.
-- Manuscrito, [§12.4 Evidência de compilação](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#124-evidência-de-compilação).
+- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisões 5 e 7, limites e independência do verificador.
+- Manuscrito, [§12.4 Evidência de compilação](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#124-evidência-de-compilação).

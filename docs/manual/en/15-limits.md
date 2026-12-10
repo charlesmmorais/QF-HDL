@@ -108,6 +108,6 @@ error: simulation: invalid configuration: 20000000 shots exceed the budget of 10
 
 ## Specification
 
-- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../../QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis): revision 5, verifier limits.
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): revision 7, elaboration limit.
-- Manuscript, [§12.2 Backends and real efficiency](../../../QF-HDL-v0.1-Research-Manuscript.md#122-backends-and-real-efficiency).
+- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../spec/QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis): revision 5, verifier limits.
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): revision 7, elaboration limit.
+- Manuscript, [§12.2 Backends and real efficiency](../../spec/QF-HDL-v0.1-Research-Manuscript.md#122-backends-and-real-efficiency).

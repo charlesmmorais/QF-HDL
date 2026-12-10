@@ -133,4 +133,4 @@ failed: 2 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Especificação
 
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): regras léxicas e decisão normativa (c) sobre nomes de portas reservados e (b) sobre tempos em picossegundos.
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): regras léxicas e decisão normativa (c) sobre nomes de portas reservados e (b) sobre tempos em picossegundos.

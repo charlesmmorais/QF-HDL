@@ -171,5 +171,5 @@ failed: 4 error(s), 0 warning(s); 3 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§5.4 Hierarchy and reversibility](../../../QF-HDL-v0.1-Research-Manuscript.md#54-hierarchy-and-reversibility).
-- Manuscript, [§6.2 Linear ownership](../../../QF-HDL-v0.1-Research-Manuscript.md#62-linear-ownership): effects admitted in `unitary`.
+- Manuscript, [§5.4 Hierarchy and reversibility](../../spec/QF-HDL-v0.1-Research-Manuscript.md#54-hierarchy-and-reversibility).
+- Manuscript, [§6.2 Linear ownership](../../spec/QF-HDL-v0.1-Research-Manuscript.md#62-linear-ownership): effects admitted in `unitary`.

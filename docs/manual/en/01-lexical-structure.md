@@ -133,4 +133,4 @@ failed: 2 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): lexical rules, normative decision (c) on reserved gate names and (b) on times in picoseconds.
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): lexical rules, normative decision (c) on reserved gate names and (b) on times in picoseconds.

@@ -159,7 +159,7 @@ Options:
 
 ### `qf run`
 
-Simula um módulo no modelo ideal, sem ruído nem tempo. Quando tratável, calcula a distribuição exata (coluna `exact`) e sorteia `--shots` amostras com a semente `--seed`; a mesma semente reproduz as mesmas contagens.
+Simula um módulo no modelo ideal, sem ruído nem tempo. Quando tratável, calcula a distribuição exata (coluna `exact`) e sorteia `--shots` amostras com a semente `--seed`; a mesma semente reproduz as mesmas contagens. A semente padrão, 85961500, é a mesma do servidor MCP e do QF Studio: o mesmo programa, com os mesmos disparos e a mesma semente, dá as mesmas contagens nas três interfaces.
 
 ```console
 $ qf run --help
@@ -309,16 +309,17 @@ Arguments:
   <FILE>
 
 Options:
-  -m, --module <MODULE>  Module to use (default: the only module of the file)
-      --args <ARGS>      Generic arguments, e.g. `--args 4` or `--args 3,2`
-      --deploy <DEPLOY>  Export the physical plan of this deployment instead of a module
-      --physical         Export the physical plan of the only deployment
-      --reset            Emit `reset` after the declaration (QF-HDL allocates qubits in |0⟩)
+  -m, --module <MODULE>   Module to use (default: the only module of the file)
+      --args <ARGS>       Generic arguments, e.g. `--args 4` or `--args 3,2`
+      --deploy <DEPLOY>   Export the physical plan of this deployment instead of a module
+      --physical          Export the physical plan of the only deployment
+      --require-verified  Physical export only: refuse a plan the independent verifier could not decide (inconclusive), not only a refuted one
+      --reset             Emit `reset` after the declaration (QF-HDL allocates qubits in |0⟩)
   -o, --output <OUTPUT>
-      --json             Print the versioned JSON result instead of text (for scripts and agents)
-      --color <COLOR>    When to use colors in text output [default: auto] [possible values: auto, always, never]
-  -h, --help             Print help
-  -V, --version          Print version
+      --json              Print the versioned JSON result instead of text (for scripts and agents)
+      --color <COLOR>     When to use colors in text output [default: auto] [possible values: auto, always, never]
+  -h, --help              Print help
+  -V, --version           Print version
 ```
 
 ### `qf mcp`
@@ -361,4 +362,4 @@ Options:
 
 ## Especificação
 
-- Manuscrito, [§12 Motor Rust e arquitetura de compilação](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#12-motor-rust-e-arquitetura-de-compilação) e [§13 MCP interno](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#13-mcp-interno-tornar-o-motor-nativamente-acessível-à-ia).
+- Manuscrito, [§12 Motor Rust e arquitetura de compilação](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#12-motor-rust-e-arquitetura-de-compilação) e [§13 MCP interno](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#13-mcp-interno-tornar-o-motor-nativamente-acessível-à-ia).

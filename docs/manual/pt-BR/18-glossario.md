@@ -40,4 +40,4 @@ Termos usados neste manual, com o equivalente em inglês usado pela versão ingl
 
 ## Especificação
 
-- Manuscrito, [Apêndice B — Glossário técnico e convenções editoriais](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#apêndice-b--glossário-técnico-e-convenções-editoriais).
+- Manuscrito, [Apêndice B — Glossário técnico e convenções editoriais](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#apêndice-b--glossário-técnico-e-convenções-editoriais).

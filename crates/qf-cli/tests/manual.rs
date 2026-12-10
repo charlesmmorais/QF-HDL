@@ -30,7 +30,7 @@ const LANGS: [&str; 2] = ["pt-BR", "en"];
 /// Title of the closing section that holds the links to the manuscripts.
 const SPEC_SECTION: [&str; 2] = ["## Especificação", "## Specification"];
 /// The normative manuscript, whose §11 holds the grammar.
-const MANUSCRIPT: &str = "QF-HDL-v0.1-Manuscrito-de-Pesquisa.md";
+const MANUSCRIPT: &str = "docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md";
 /// File-name prefix shared by both manuscripts.
 const MANUSCRIPT_PREFIX: &str = "QF-HDL-v0.1-";
 /// Chapter number of the diagnostics appendix and of the CLI reference.

@@ -199,5 +199,5 @@ failed: 6 error(s), 0 warning(s); 0 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§7.1 Dynamic fabric](../../../QF-HDL-v0.1-Research-Manuscript.md#71-dynamic-fabric).
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): normative decisions (a) and (b) of revision 4.
+- Manuscript, [§7.1 Dynamic fabric](../../spec/QF-HDL-v0.1-Research-Manuscript.md#71-dynamic-fabric).
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): normative decisions (a) and (b) of revision 4.

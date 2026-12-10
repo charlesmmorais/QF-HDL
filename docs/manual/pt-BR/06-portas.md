@@ -153,5 +153,5 @@ failed: 3 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Especificação
 
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): conjunto de portas e aridade semântica.
-- Manuscrito, [§6.1 Estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#61-estado): evolução unitária.
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): conjunto de portas e aridade semântica.
+- Manuscrito, [§6.1 Estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#61-estado): evolução unitária.

@@ -158,5 +158,5 @@ A qubit was used after its capability ended (discard, transfer with `in`, or ret
 
 ## Specification
 
-- Manuscript, [§6.2 Linear ownership](../../../QF-HDL-v0.1-Research-Manuscript.md#62-linear-ownership): judgment, effects, diagnostics and formal scope (revision 5).
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): `in`, `inout` and call results (revision 6).
+- Manuscript, [§6.2 Linear ownership](../../spec/QF-HDL-v0.1-Research-Manuscript.md#62-linear-ownership): judgment, effects, diagnostics and formal scope (revision 5).
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): `in`, `inout` and call results (revision 6).

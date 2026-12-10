@@ -268,5 +268,5 @@ Pair@Split  proven infeasible — ["sites 0 and 1 are not connected in `Split`"]
 
 ## Specification
 
-- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../../QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis).
-- Manuscript, [§12.4 Compilation evidence](../../../QF-HDL-v0.1-Research-Manuscript.md#124-compilation-evidence): stable labels of revision 4.
+- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../spec/QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis).
+- Manuscript, [§12.4 Compilation evidence](../../spec/QF-HDL-v0.1-Research-Manuscript.md#124-compilation-evidence): stable labels of revision 4.

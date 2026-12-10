@@ -49,7 +49,7 @@ The verdict is separate from the quality label of [chapter 11](11-synthesis-resu
 |---|---|---|---|
 | Exit code of `qf build` | 0 | 1 | 1 |
 | QFC file | written | written, with the verdict | not written |
-| Physical export ([chapter 14](14-openqasm.md#physical-export)) | "verified" comment | marked NOT VERIFIED, with a `loss` entry | refused |
+| Physical export ([chapter 14](14-openqasm.md#physical-export)) | "verified" comment | marked NOT VERIFIED, with a `loss` entry; refused with `--require-verified` | refused |
 
 In the text output of `qf build`, the `verifier` line gives the verdict and the number of checks, followed by each check that did not pass. In JSON, the `verification` object (schema `qf.verify.v1`) has `verdict`, `checks` (name, status and detail), `recomputed` (the recomputed metrics: `qubits`, `two_qubit_gates`, `gates`, `configures`, `depth`, `latency`, `risk`, `preserve_layout`), `requirements`, `assumptions` and `method`.
 
@@ -127,5 +127,5 @@ The constraint appears with ✔ on the `require` line, which shows the synthesiz
 
 ## Specification
 
-- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../../QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis): revisions 5 and 7, verifier limits and independence.
-- Manuscript, [§12.4 Compilation evidence](../../../QF-HDL-v0.1-Research-Manuscript.md#124-compilation-evidence).
+- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../spec/QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis): revisions 5 and 7, verifier limits and independence.
+- Manuscript, [§12.4 Compilation evidence](../../spec/QF-HDL-v0.1-Research-Manuscript.md#124-compilation-evidence).

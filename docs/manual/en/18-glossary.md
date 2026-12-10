@@ -40,4 +40,4 @@ Terms used in this manual, with the Portuguese equivalent used by the normative 
 
 ## Specification
 
-- Manuscript, [Appendix B — Technical glossary and editorial conventions](../../../QF-HDL-v0.1-Research-Manuscript.md#appendix-b--technical-glossary-and-editorial-conventions).
+- Manuscript, [Appendix B — Technical glossary and editorial conventions](../../spec/QF-HDL-v0.1-Research-Manuscript.md#appendix-b--technical-glossary-and-editorial-conventions).

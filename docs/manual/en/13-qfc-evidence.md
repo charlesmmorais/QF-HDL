@@ -155,5 +155,5 @@ not reproduced: the regenerated QFC differs
 
 ## Specification
 
-- Manuscript, [§7.3 Transactional reconfiguration and bitstream](../../../QF-HDL-v0.1-Research-Manuscript.md#73-transactional-reconfiguration-and-bitstream): normative QFC format of revision 4.
-- Manuscript, [§12.4 Compilation evidence](../../../QF-HDL-v0.1-Research-Manuscript.md#124-compilation-evidence).
+- Manuscript, [§7.3 Transactional reconfiguration and bitstream](../../spec/QF-HDL-v0.1-Research-Manuscript.md#73-transactional-reconfiguration-and-bitstream): normative QFC format of revision 4.
+- Manuscript, [§12.4 Compilation evidence](../../spec/QF-HDL-v0.1-Research-Manuscript.md#124-compilation-evidence).

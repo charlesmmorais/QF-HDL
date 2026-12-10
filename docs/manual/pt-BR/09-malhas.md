@@ -199,5 +199,5 @@ failed: 6 error(s), 0 warning(s); 0 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Especificação
 
-- Manuscrito, [§7.1 Malha dinâmica](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#71-malha-dinâmica).
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): decisões normativas (a) e (b) da revisão 4.
+- Manuscrito, [§7.1 Malha dinâmica](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#71-malha-dinâmica).
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): decisões normativas (a) e (b) da revisão 4.

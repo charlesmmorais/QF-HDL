@@ -54,7 +54,7 @@ As contagens incluem as operações dos dois ramos de cada `if`. `gates` e `two_
 - `place` só aceita rótulos exportados com `@port`, com índice constante e dentro dos limites para vetores; o sítio existe na malha; dois rótulos não ocupam o mesmo sítio e um rótulo não é posicionado duas vezes.
 - `require` e `prefer` citam apenas as oito métricas; um `require` precisa ser booleano; `prefer minimize preserve_layout` não é permitido.
 - Os sítios iniciais livres são enumerados exaustivamente até 5 040 posicionamentos por política de roteamento; acima disso, a busca é heurística e declarada não exaustiva ([capítulo 11](11-resultados-de-sintese.md)).
-- `qf check` não sintetiza: os diagnósticos E4xxx e E2001 aparecem em `qf build` e na exportação física.
+- `qf check` não sintetiza: confere o alvo da implantação (E4005), mas E4001, E4003, E4004, E4006, W4002, E2001 e os erros de tipo do contrato só aparecem em `qf build` e na exportação física.
 
 ## Diagnósticos
 
@@ -295,5 +295,5 @@ the program has 1 error(s)
 
 ## Especificação
 
-- Manuscrito, [§7.2 Contrato de Síntese](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#72-contrato-de-síntese-synthesis-contract): revisões 4 e 7, métricas normativas e verificáveis.
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar).
+- Manuscrito, [§7.2 Contrato de Síntese](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#72-contrato-de-síntese-synthesis-contract): revisões 4 e 7, métricas normativas e verificáveis.
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar).

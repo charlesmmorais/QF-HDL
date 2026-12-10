@@ -185,6 +185,6 @@ failed: 3 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Especificação
 
-- Manuscrito, [§5.3 Controle dinâmico](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#53-controle-dinâmico) e [§5.5 Parametrização](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#55-parametrização).
-- Manuscrito, [§6.1 Estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#61-estado): medida, *reset* e descarte.
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): decisões normativas (d) e (e).
+- Manuscrito, [§5.3 Controle dinâmico](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#53-controle-dinâmico) e [§5.5 Parametrização](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#55-parametrização).
+- Manuscrito, [§6.1 Estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#61-estado): medida, *reset* e descarte.
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): decisões normativas (d) e (e).

@@ -185,6 +185,6 @@ failed: 3 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§5.3 Dynamic control](../../../QF-HDL-v0.1-Research-Manuscript.md#53-dynamic-control) and [§5.5 Parameterization](../../../QF-HDL-v0.1-Research-Manuscript.md#55-parameterization).
-- Manuscript, [§6.1 State](../../../QF-HDL-v0.1-Research-Manuscript.md#61-state): measurement, reset and discard.
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): normative decisions (d) and (e).
+- Manuscript, [§5.3 Dynamic control](../../spec/QF-HDL-v0.1-Research-Manuscript.md#53-dynamic-control) and [§5.5 Parameterization](../../spec/QF-HDL-v0.1-Research-Manuscript.md#55-parameterization).
+- Manuscript, [§6.1 State](../../spec/QF-HDL-v0.1-Research-Manuscript.md#61-state): measurement, reset and discard.
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): normative decisions (d) and (e).

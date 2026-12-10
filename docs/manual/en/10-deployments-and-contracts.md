@@ -54,7 +54,7 @@ Counts include the operations of both branches of every `if`. `gates` and `two_q
 - `place` accepts only labels exported with `@port`, with a constant, in-bounds index for arrays; the site exists in the fabric; two labels do not share a site and a label is not placed twice.
 - `require` and `prefer` name only the eight metrics; a `require` must be boolean; `prefer minimize preserve_layout` is not allowed.
 - The free initial sites are enumerated exhaustively up to 5,040 placements per routing policy; above that, the search is heuristic and declared non-exhaustive ([chapter 11](11-synthesis-results.md)).
-- `qf check` does not synthesize: the E4xxx and E2001 diagnostics appear in `qf build` and in physical export.
+- `qf check` does not synthesize: it checks the deployment target (E4005), but E4001, E4003, E4004, E4006, W4002, E2001 and the contract's type errors appear only in `qf build` and in physical export.
 
 ## Diagnostics
 
@@ -295,5 +295,5 @@ the program has 1 error(s)
 
 ## Specification
 
-- Manuscript, [§7.2 Synthesis Contract](../../../QF-HDL-v0.1-Research-Manuscript.md#72-synthesis-contract): revisions 4 and 7, normative and verifiable metrics.
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar).
+- Manuscript, [§7.2 Synthesis Contract](../../spec/QF-HDL-v0.1-Research-Manuscript.md#72-synthesis-contract): revisions 4 and 7, normative and verifiable metrics.
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar).

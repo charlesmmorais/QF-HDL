@@ -153,5 +153,5 @@ failed: 3 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): gate set and semantic arity.
-- Manuscript, [§6.1 State](../../../QF-HDL-v0.1-Research-Manuscript.md#61-state): unitary evolution.
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): gate set and semantic arity.
+- Manuscript, [§6.1 State](../../spec/QF-HDL-v0.1-Research-Manuscript.md#61-state): unitary evolution.

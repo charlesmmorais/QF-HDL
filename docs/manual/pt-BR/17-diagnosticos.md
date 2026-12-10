@@ -268,4 +268,4 @@ Origem no manuscrito: §7.2 (rev. 4). Veja: [capítulo 10](10-implantacoes-e-con
 
 ## Especificação
 
-- Manuscrito, [§6.2 Propriedade linear](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#62-propriedade-linear): tabela original de diagnósticos e códigos acrescentados na revisão 4.
+- Manuscrito, [§6.2 Propriedade linear](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#62-propriedade-linear): tabela original de diagnósticos e códigos acrescentados na revisão 4.

@@ -220,6 +220,6 @@ failed: 3 error(s), 0 warning(s); 4 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§5.5 Parameterization](../../../QF-HDL-v0.1-Research-Manuscript.md#55-parameterization).
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): normative decisions of revision 4 (f) and of revision 6 (a)–(e) on calls, results and generic instantiation.
-- Manuscript, [§7.2 Synthesis Contract](../../../QF-HDL-v0.1-Research-Manuscript.md#72-synthesis-contract) for `@port` and `place`.
+- Manuscript, [§5.5 Parameterization](../../spec/QF-HDL-v0.1-Research-Manuscript.md#55-parameterization).
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): normative decisions of revision 4 (f) and of revision 6 (a)–(e) on calls, results and generic instantiation.
+- Manuscript, [§7.2 Synthesis Contract](../../spec/QF-HDL-v0.1-Research-Manuscript.md#72-synthesis-contract) for `@port` and `place`.

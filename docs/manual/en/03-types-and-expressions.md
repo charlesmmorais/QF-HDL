@@ -162,5 +162,5 @@ failed: 2 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Specification
 
-- Manuscript, [§11 Preliminary grammar](../../../QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): precedence, normative decisions (b) on times and (d) on bit arrays.
-- Manuscript, [§6.1 State](../../../QF-HDL-v0.1-Research-Manuscript.md#61-state): classical values and quantum capabilities.
+- Manuscript, [§11 Preliminary grammar](../../spec/QF-HDL-v0.1-Research-Manuscript.md#11-preliminary-grammar): precedence, normative decisions (b) on times and (d) on bit arrays.
+- Manuscript, [§6.1 State](../../spec/QF-HDL-v0.1-Research-Manuscript.md#61-state): classical values and quantum capabilities.

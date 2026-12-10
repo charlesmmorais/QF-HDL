@@ -58,5 +58,5 @@ Change both versions in the same pull request. To update the outputs after an in
 
 ## Specification
 
-- [Manuscrito de pesquisa (Portuguese, normative)](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md)
-- [Research manuscript (English translation)](../../../QF-HDL-v0.1-Research-Manuscript.md)
+- [Manuscrito de pesquisa (Portuguese, normative)](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md)
+- [Research manuscript (English translation)](../../spec/QF-HDL-v0.1-Research-Manuscript.md)

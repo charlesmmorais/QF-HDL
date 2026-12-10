@@ -155,5 +155,5 @@ not reproduced: the regenerated QFC differs
 
 ## Especificação
 
-- Manuscrito, [§7.3 Reconfiguração transacional e bitstream](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#73-reconfiguração-transacional-e-bitstream): formato QFC normativo da revisão 4.
-- Manuscrito, [§12.4 Evidência de compilação](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#124-evidência-de-compilação).
+- Manuscrito, [§7.3 Reconfiguração transacional e bitstream](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#73-reconfiguração-transacional-e-bitstream): formato QFC normativo da revisão 4.
+- Manuscrito, [§12.4 Evidência de compilação](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#124-evidência-de-compilação).

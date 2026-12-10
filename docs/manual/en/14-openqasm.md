@@ -52,7 +52,7 @@ Export depends on the independent verifier's verdict ([chapter 12](12-verifier.m
 | Verdict | Export |
 |---|---|
 | `verified` | Exported, with the comment `// Physical plan verified by the independent verifier (qf-verify).` |
-| `inconclusive` | Exported, with the comment `// Physical plan NOT VERIFIED: …`, which lists the undecided checks, and a `loss` entry in the report. |
+| `inconclusive` | Exported, with the comment `// Physical plan NOT VERIFIED: …`, which lists the undecided checks, and a `loss` entry in the report. With `--require-verified`, refused: the command ends with exit code 1 and says, for each undecided check, what would make it decidable; in JSON, the error has `kind` `not_verified` and the list `undecided` (`check`, `detail`, `remedy`). |
 | `failed` | Refused: the command ends with an error and exit code 1, naming the failed checks. A refuted plan is not exported. |
 
 If synthesis finds no plan, export ends with ``error: `M@F` has no plan to export`` and exit code 2; the diagnostics that explain why are shown by `qf build` ([chapter 11](11-synthesis-results.md)).
@@ -244,6 +244,15 @@ info: `discard` has no OpenQASM statement; the qubit is left idle and never read
 loss: the physical plan is NOT VERIFIED: the independent verifier could not decide require swaps <= 1; it carries no verification guarantee
 ```
 
+With `--require-verified`, the same plan is refused:
+
+```console fails
+$ qf export physical.qfhdl --physical --require-verified
+error: `Bell@Line`: the verifier could not decide require swaps <= 1; a verified plan was required
+  require swaps <= 1: `swaps` is unknown for this plan (routing SWAPs cannot be attributed from the physical plan alone)
+    help: the verifier cannot attribute routing SWAPs from the physical plan; constrain `two_qubit_gates` instead
+```
+
 ## See also
 
 - [CLI](16-cli.md#qf-import) for every option and the JSON outputs.
@@ -251,6 +260,6 @@ loss: the physical plan is NOT VERIFIED: the independent verifier could not deci
 
 ## Specification
 
-- Manuscript, [§2.4 OpenQASM 3](../../../QF-HDL-v0.1-Research-Manuscript.md#24-openqasm-3--cross-et-al-2022-r04).
-- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../../QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis): revision 7 (c), export of the physical plan.
-- Manuscript, [§12.2 Backends and real efficiency](../../../QF-HDL-v0.1-Research-Manuscript.md#122-backends-and-real-efficiency).
+- Manuscript, [§2.4 OpenQASM 3](../../spec/QF-HDL-v0.1-Research-Manuscript.md#24-openqasm-3--cross-et-al-2022-r04).
+- Manuscript, [§7.4 Adaptive Synthesis Engine and state-aware analysis](../../spec/QF-HDL-v0.1-Research-Manuscript.md#74-adaptive-synthesis-engine-and-state-aware-analysis): revision 7 (c), export of the physical plan.
+- Manuscript, [§12.2 Backends and real efficiency](../../spec/QF-HDL-v0.1-Research-Manuscript.md#122-backends-and-real-efficiency).

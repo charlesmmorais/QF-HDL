@@ -52,7 +52,7 @@ A exportação depende do veredito do verificador independente ([capítulo 12](1
 | Veredito | Exportação |
 |---|---|
 | `verified` | Exportado, com o comentário `// Physical plan verified by the independent verifier (qf-verify).` |
-| `inconclusive` | Exportado, com o comentário `// Physical plan NOT VERIFIED: …`, que lista as verificações não decididas, e uma entrada `loss` no relatório. |
+| `inconclusive` | Exportado, com o comentário `// Physical plan NOT VERIFIED: …`, que lista as verificações não decididas, e uma entrada `loss` no relatório. Com `--require-verified`, recusado: o comando termina com código de saída 1 e diz, para cada verificação não decidida, o que a tornaria decidível; em JSON, o erro tem `kind` `not_verified` e a lista `undecided` (`check`, `detail`, `remedy`). |
 | `failed` | Recusado: o comando termina com erro e código de saída 1, citando as verificações que falharam. Um plano refutado não é exportado. |
 
 Se a síntese não encontra plano, a exportação termina com ``error: `M@F` has no plan to export`` e código de saída 2; os diagnósticos que explicam o motivo são mostrados por `qf build` ([capítulo 11](11-resultados-de-sintese.md)).
@@ -244,6 +244,15 @@ info: `discard` has no OpenQASM statement; the qubit is left idle and never read
 loss: the physical plan is NOT VERIFIED: the independent verifier could not decide require swaps <= 1; it carries no verification guarantee
 ```
 
+Com `--require-verified`, o mesmo plano é recusado:
+
+```console fails
+$ qf export physical.qfhdl --physical --require-verified
+error: `Bell@Line`: the verifier could not decide require swaps <= 1; a verified plan was required
+  require swaps <= 1: `swaps` is unknown for this plan (routing SWAPs cannot be attributed from the physical plan alone)
+    help: the verifier cannot attribute routing SWAPs from the physical plan; constrain `two_qubit_gates` instead
+```
+
 ## Veja também
 
 - [CLI](16-cli.md#qf-import) para todas as opções e as saídas JSON.
@@ -251,6 +260,6 @@ loss: the physical plan is NOT VERIFIED: the independent verifier could not deci
 
 ## Especificação
 
-- Manuscrito, [§2.4 OpenQASM 3](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#24-openqasm-3--cross-et-al-2022-r04).
-- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisão 7 (c), exportação do plano físico.
-- Manuscrito, [§12.2 Backends e eficiência real](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#122-backends-e-eficiência-real).
+- Manuscrito, [§2.4 OpenQASM 3](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#24-openqasm-3--cross-et-al-2022-r04).
+- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisão 7 (c), exportação do plano físico.
+- Manuscrito, [§12.2 Backends e eficiência real](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#122-backends-e-eficiência-real).

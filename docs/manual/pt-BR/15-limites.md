@@ -108,6 +108,6 @@ error: simulation: invalid configuration: 20000000 shots exceed the budget of 10
 
 ## Especificação
 
-- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisão 5, limites do verificador.
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): revisão 7, limite de elaboração.
-- Manuscrito, [§12.2 Backends e eficiência real](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#122-backends-e-eficiência-real).
+- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisão 5, limites do verificador.
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): revisão 7, limite de elaboração.
+- Manuscrito, [§12.2 Backends e eficiência real](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#122-backends-e-eficiência-real).

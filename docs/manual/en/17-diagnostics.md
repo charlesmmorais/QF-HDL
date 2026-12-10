@@ -268,4 +268,4 @@ Origin in the manuscript: §7.2 (rev. 4). See: [chapter 10](10-deployments-and-c
 
 ## Specification
 
-- Manuscript, [§6.2 Linear ownership](../../../QF-HDL-v0.1-Research-Manuscript.md#62-linear-ownership): original diagnostics table and the codes added in revision 4.
+- Manuscript, [§6.2 Linear ownership](../../spec/QF-HDL-v0.1-Research-Manuscript.md#62-linear-ownership): original diagnostics table and the codes added in revision 4.

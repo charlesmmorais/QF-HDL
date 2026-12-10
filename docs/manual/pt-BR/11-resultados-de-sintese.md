@@ -268,5 +268,5 @@ Pair@Split  proven infeasible — ["sites 0 and 1 are not connected in `Split`"]
 
 ## Especificação
 
-- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado).
-- Manuscrito, [§12.4 Evidência de compilação](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#124-evidência-de-compilação): rótulos estáveis da revisão 4.
+- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado).
+- Manuscrito, [§12.4 Evidência de compilação](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#124-evidência-de-compilação): rótulos estáveis da revisão 4.

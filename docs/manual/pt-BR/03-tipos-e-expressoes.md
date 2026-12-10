@@ -162,5 +162,5 @@ failed: 2 error(s), 0 warning(s); 1 callable(s), 0 fabric(s), 0 deployment(s)
 
 ## Especificação
 
-- Manuscrito, [§11 Gramática preliminar](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): precedência, decisões normativas (b) sobre tempos e (d) sobre vetores de bits.
-- Manuscrito, [§6.1 Estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#61-estado): valores clássicos e capacidades quânticas.
+- Manuscrito, [§11 Gramática preliminar](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#11-gramática-preliminar): precedência, decisões normativas (b) sobre tempos e (d) sobre vetores de bits.
+- Manuscrito, [§6.1 Estado](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#61-estado): valores clássicos e capacidades quânticas.
