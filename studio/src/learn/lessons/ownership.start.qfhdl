@@ -1,0 +1,11 @@
+qfhdl 0.1;
+
+// Copy the parity of `a` onto an ancilla and read it.
+module Parity() -> bit {
+    qubit a, anc;
+    h a;
+    cx a, anc;
+    let result = measure anc;
+    discard anc;
+    return result;
+}

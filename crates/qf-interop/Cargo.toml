@@ -1,0 +1,22 @@
+[package]
+name = "qf-interop"
+description = "OpenQASM 3 (and 2) import and export for QF-HDL, with explicit loss reports"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qf-ir.workspace = true
+qf-syntax.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+qf-sim.workspace = true
+qf-semantics.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,107 @@
+/* Design tokens. Categorical colors follow Okabe–Ito (safe for the common
+   forms of color blindness); meaning is never carried by color alone. */
+:root {
+  --font-ui: "Inter Variable", system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --gap: 12px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 260ms;
+
+  --c-blue: #0072b2;
+  --c-sky: #56b4e9;
+  --c-green: #009e73;
+  --c-yellow: #f0e442;
+  --c-orange: #e69f00;
+  --c-vermillion: #d55e00;
+  --c-purple: #cc79a7;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1017;
+  --bg-elev: #141824;
+  --bg-sunken: #0a0c12;
+  --bg-hover: #1c2232;
+  --bg-active: #232b40;
+  --border: #252c3d;
+  --border-strong: #36405a;
+  --fg: #e6e9f2;
+  --fg-muted: #9aa3b8;
+  --fg-faint: #687089;
+  --accent: #8b7bff;
+  --accent-2: #2dd4bf;
+  --accent-fg: #0d1017;
+  --ok: #34c79a;
+  --warn: #f2b84b;
+  --err: #ff6b6b;
+  --info: #6cb6ff;
+  --shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  --grid: rgb(255 255 255 / 0.05);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --bg-elev: #ffffff;
+  --bg-sunken: #eef0f5;
+  --bg-hover: #eceff6;
+  --bg-active: #e2e6f1;
+  --border: #dde1ea;
+  --border-strong: #c3c9d6;
+  --fg: #151a26;
+  --fg-muted: #535c70;
+  --fg-faint: #858da0;
+  --accent: #5b47e0;
+  --accent-2: #0f9488;
+  --accent-fg: #ffffff;
+  --ok: #0c8a63;
+  --warn: #a86a00;
+  --err: #d23b3b;
+  --info: #1f6fd1;
+  --shadow: 0 12px 40px rgb(20 26 40 / 0.16);
+  --grid: rgb(0 0 0 / 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Syntax colors (editor). */
+:root,
+:root[data-theme="dark"] {
+  --syn-keyword: #b49cff;
+  --syn-type: #6cc4ff;
+  --syn-gate: #2dd4bf;
+  --syn-atom: #ffb86b;
+  --syn-number: #ffb86b;
+  --syn-metric: #f7a8d8;
+  --syn-class: #ffd479;
+  --syn-meta: #8bd5a8;
+  --syn-comment: #6b7590;
+  --syn-operator: #c3cbe0;
+}
+:root[data-theme="light"] {
+  --syn-keyword: #6a3fd1;
+  --syn-type: #0b6bb8;
+  --syn-gate: #0b7d72;
+  --syn-atom: #b35900;
+  --syn-number: #b35900;
+  --syn-metric: #a8337a;
+  --syn-class: #8a6100;
+  --syn-meta: #217a4b;
+  --syn-comment: #7d8599;
+  --syn-operator: #3b4357;
+}

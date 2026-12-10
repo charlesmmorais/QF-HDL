@@ -1,0 +1,13 @@
+qfhdl 0.1;
+unitary Prep(inout qubit q) { h q; s q; }
+module C() {
+    qubit a, b, c[4];
+    let k = 3;
+    for i in 0..k - 1 { cx c[i], c[i + 1]; }
+    parallel { h a; h b; }
+    Prep(a);
+    adjoint Prep(a);
+    swap a, b;
+    if k == 3 { if true { y a; } } else { t b; }
+    discard [a, b, c];
+}

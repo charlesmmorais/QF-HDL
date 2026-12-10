@@ -1,0 +1,12 @@
+// Reset by measurement and feedback — manuscript §8.
+qfhdl 0.1;
+
+module ResetByFeedback() -> bit {
+    qubit q;
+    h q;
+    let m = measure q;
+    if m == 1 { x q; }
+    let result = measure q;
+    discard q;
+    return result;
+}

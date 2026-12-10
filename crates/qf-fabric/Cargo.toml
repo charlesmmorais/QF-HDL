@@ -1,0 +1,20 @@
+[package]
+name = "qf-fabric"
+description = "QF-HDL fabric model: sites, couplers, capabilities, durations and error rates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qf-syntax.workspace = true
+qf-ir.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

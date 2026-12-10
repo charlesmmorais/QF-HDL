@@ -1,0 +1,24 @@
+# Categories for automatically generated release notes.
+changelog:
+  exclude:
+    labels: ["skip-changelog"]
+    authors: ["dependabot[bot]"]
+  categories:
+    - title: Language and specification
+      labels: ["spec", "language"]
+    - title: Compiler, synthesis and verification
+      labels: ["compiler", "synthesis", "verification"]
+    - title: Simulation
+      labels: ["simulation"]
+    - title: QF Studio
+      labels: ["studio"]
+    - title: CLI, MCP and LSP
+      labels: ["cli", "mcp", "lsp"]
+    - title: Interoperability
+      labels: ["interop"]
+    - title: Bug fixes
+      labels: ["bug"]
+    - title: Documentation and teaching
+      labels: ["docs", "learn"]
+    - title: Other changes
+      labels: ["*"]

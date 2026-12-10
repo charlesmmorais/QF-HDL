@@ -1,0 +1,12 @@
+qfhdl 0.1;
+
+// Entangle `a` and `b`, then measure both.
+module Bell() -> bit[2] {
+    qubit a, b;
+    h a;
+    cx a, b;
+    let result = measure [a, b];
+    discard a;
+    discard b;
+    return result;
+}

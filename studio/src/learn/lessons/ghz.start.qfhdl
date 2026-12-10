@@ -1,0 +1,10 @@
+qfhdl 0.1;
+
+module GHZ<const N: uint>() -> bit[N] {
+    qubit q[N];
+    h q[0];
+    for i in 1..2 { cx q[0], q[i]; }
+    let result = measure q;
+    discard q;
+    return result;
+}

@@ -1,0 +1,2 @@
+qfhdl 0.1;
+module R() -> bit[2] { qubit a, b[2]; let x = measure a; let y = measure b[0]; discard a; discard b; return [x, y]; }

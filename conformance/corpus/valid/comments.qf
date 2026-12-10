@@ -1,0 +1,5 @@
+qfhdl 0.1; // version
+/* a block comment
+   spanning lines */
+module M() -> bit { /* inline */ qubit q; // trailing
+    h q; let r = measure q; discard q; return r; }

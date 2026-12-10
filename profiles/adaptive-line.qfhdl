@@ -1,0 +1,17 @@
+// AdaptiveLine — manuscrito §7.1. Valores ilustrativos; não calibração medida.
+qfhdl 0.1;
+fabric AdaptiveLine {
+    sites 4;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    connect 2 <-> 3;
+    switchable 0 <-> 3 initially off;
+    native { h, x, z, cx, measure, reset };
+    duration h = 50ns;
+    duration x = 50ns;
+    duration z = 50ns;
+    duration cx = 100ns;
+    duration measure = 800ns;
+    duration reset = 500ns;
+    duration configure = 300ns;
+}

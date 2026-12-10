@@ -1,0 +1,9 @@
+qfhdl 0.1;
+fabric F {
+    sites 4;
+    connect 0 <-> 1; connect 1 <-> 2;
+    switchable 2 <-> 3 initially on;
+    switchable 0 <-> 3 initially off;
+    native { h, cx, measure, reset, configure };
+    duration h = 1s; duration cx = 3ms; duration measure = 2us; duration configure = 300ns;
+}

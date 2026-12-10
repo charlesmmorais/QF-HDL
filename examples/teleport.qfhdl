@@ -1,0 +1,18 @@
+// Quantum teleportation with classical feedback — manuscript §8.2.
+// `src` is provided by the caller and its state reappears on the returned qubit.
+qfhdl 0.1;
+
+module Teleport(in qubit src) -> qubit {
+    qubit a, b;
+    h a;
+    cx a, b;
+    cx src, a;
+    h src;
+    let mz = measure src;
+    let mx = measure a;
+    if mx == 1 { x b; }
+    if mz == 1 { z b; }
+    discard src;
+    discard a;
+    return b;
+}

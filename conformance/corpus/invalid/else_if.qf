@@ -1,0 +1,2 @@
+qfhdl 0.1;
+module M() { qubit q; if true { x q; } else if false { z q; } discard q; }

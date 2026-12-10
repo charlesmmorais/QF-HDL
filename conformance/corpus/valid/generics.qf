@@ -1,0 +1,8 @@
+qfhdl 0.1;
+module G<const N: uint, const K: uint>(in qubit src, inout qubit[N] reg) -> bit[N] {
+    qubit a[K + 1] @port(data);
+    let m = measure reg;
+    discard a;
+    return m;
+}
+deploy G<3, K> on F { place data[2] at 5; place src at 0; prefer minimize latency; }

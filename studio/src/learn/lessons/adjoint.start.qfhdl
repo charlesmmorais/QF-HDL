@@ -1,0 +1,16 @@
+qfhdl 0.1;
+
+unitary Prepare(inout qubit q) {
+    h q;
+    rz(pi/4) q;
+    h q;
+}
+
+module Echo() -> bit {
+    qubit q;
+    Prepare(q);
+    // undo Prepare here
+    let result = measure q;
+    discard q;
+    return result;
+}

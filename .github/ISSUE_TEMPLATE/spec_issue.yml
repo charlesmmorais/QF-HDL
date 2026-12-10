@@ -1,0 +1,40 @@
+name: Specification issue / Questão de especificação
+description: An ambiguity, gap or error in the QF-HDL manuscript (grammar, semantics, contracts, QFC).
+labels: ["spec", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The manuscript is normative. Changes go into a numbered revision and every change is marked in the text.
+        O manuscrito é normativo; mudanças entram numa revisão numerada e marcada no texto.
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      placeholder: "§11 EBNF, §7.2, Appendix C…"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Ambiguity (two readings are possible)
+        - Gap (the text is silent)
+        - Error (the text is wrong)
+        - Implementation differs from the text
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Quote the text, show a program whose meaning is unclear, and propose wording if you can.
+    validations:
+      required: true
+  - type: checkboxes
+    id: compatibility
+    attributes:
+      label: Compatibility
+      options:
+        - label: The proposal changes the meaning of programs that are valid today.

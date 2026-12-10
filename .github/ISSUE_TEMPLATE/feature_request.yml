@@ -1,0 +1,33 @@
+name: Feature request / Proposta de funcionalidade
+description: Propose a capability for the toolchain or QF Studio.
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and why is it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should happen? Include example QF-HDL or CLI usage if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and references
+      description: Papers, standards or tools that support the proposal. Claims about physics or performance need a source.
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Main audience
+      options:
+        - Students / teaching
+        - Researchers
+        - Toolchain integrators (CLI, MCP, LSP)
+        - Hardware / fabric modelling
+        - Other

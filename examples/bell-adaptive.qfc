@@ -1,0 +1,484 @@
+{
+  "deploy": {
+    "contract": "deploy Bell on AdaptiveLine {\n    place ctrl at 0;\n    place target at 3;\n    require qubits <= 4;\n    require latency <= 2us;\n    prefer minimize two_qubit_gates;\n    prefer minimize latency;\n}",
+    "fabric": "AdaptiveLine",
+    "generic_args": [],
+    "id": "Bell@AdaptiveLine",
+    "module": "Bell"
+  },
+  "exploration": {
+    "candidates": 8,
+    "exhaustive": true,
+    "placements": 1,
+    "policies": 8
+  },
+  "fabric": {
+    "definition": {
+      "couplers": [
+        {
+          "edge": {
+            "a": 0,
+            "b": 3
+          },
+          "initially_on": false
+        }
+      ],
+      "durations": {
+        "configure": 300000,
+        "cx": 100000,
+        "h": 50000,
+        "measure": 800000
+      },
+      "edges": [
+        {
+          "a": 0,
+          "b": 1
+        },
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "a": 2,
+          "b": 3
+        }
+      ],
+      "errors": {},
+      "name": "AdaptiveLine",
+      "native": [
+        "cx",
+        "h",
+        "measure",
+        "reset",
+        "x",
+        "z"
+      ],
+      "sites": 4
+    },
+    "name": "AdaptiveLine",
+    "sha256": "6e39f538ea77518baa6b59e31466430a040860bc944d89d109f9d371be776a05"
+  },
+  "hash": {
+    "algorithm": "sha-256",
+    "canonicalization": "rfc8785",
+    "domain": "qf.qfc.v1",
+    "excludes": "hash",
+    "value": "ebb3bd9dd357adfd7b2a7726949d0a5f693c004f748b6c973e53a6c2e258293a"
+  },
+  "ir": {
+    "sha256": "c5f6b8cbd4acb50f84c4b749e2fb27a0c703e98505d3dcd9ef2c0dbd417fb87c"
+  },
+  "lower_bounds": {
+    "qubits": 2,
+    "two_qubit_gates": 1
+  },
+  "objectives": [
+    "two_qubit_gates",
+    "latency",
+    "depth",
+    "qubits",
+    "risk"
+  ],
+  "options": {
+    "limits": {
+      "max_branches": 4096,
+      "max_qubits": 20
+    },
+    "synthesis": {
+      "max_pareto": 32,
+      "max_placements": 5040,
+      "policies": null
+    }
+  },
+  "plan": {
+    "assumptions": [],
+    "candidate": {
+      "id": 1,
+      "metrics": {
+        "configures": 1,
+        "depth": 4,
+        "gates": 2,
+        "latency": 1250000,
+        "preserve_layout": true,
+        "qubits": 2,
+        "risk": null,
+        "swaps": 0,
+        "two_qubit_gates": 1
+      },
+      "placement": [
+        0,
+        3
+      ],
+      "policy": {
+        "couplers": true,
+        "routing": "swap_free"
+      },
+      "policy_label": "swap+couplers",
+      "requirements": [
+        {
+          "text": "qubits <= 4",
+          "truth": {
+            "value": "true"
+          }
+        },
+        {
+          "text": "latency <= 2us",
+          "truth": {
+            "value": "true"
+          }
+        }
+      ],
+      "status": "accepted"
+    },
+    "circuit": {
+      "bits": [
+        "result[0]",
+        "result[1]"
+      ],
+      "name": "Bell",
+      "ops": [
+        {
+          "gate": "h",
+          "logical": 0,
+          "op": "gate",
+          "origin": {
+            "kind": "source"
+          },
+          "qubits": [
+            0
+          ],
+          "span": {
+            "end": 325,
+            "start": 321
+          }
+        },
+        {
+          "a": 0,
+          "b": 3,
+          "logical": 1,
+          "on": true,
+          "op": "configure",
+          "origin": {
+            "for_op": 1,
+            "kind": "inserted",
+            "reason": "switch on the coupler between the operands",
+            "strategy": "coupler"
+          },
+          "span": {
+            "end": 338,
+            "start": 330
+          }
+        },
+        {
+          "gate": "cx",
+          "logical": 1,
+          "op": "gate",
+          "origin": {
+            "kind": "source"
+          },
+          "qubits": [
+            0,
+            3
+          ],
+          "span": {
+            "end": 338,
+            "start": 330
+          }
+        },
+        {
+          "bit": 0,
+          "logical": 2,
+          "op": "measure",
+          "origin": {
+            "kind": "source"
+          },
+          "qubit": 0,
+          "span": {
+            "end": 371,
+            "start": 343
+          }
+        },
+        {
+          "bit": 1,
+          "logical": 3,
+          "op": "measure",
+          "origin": {
+            "kind": "source"
+          },
+          "qubit": 3,
+          "span": {
+            "end": 371,
+            "start": 343
+          }
+        },
+        {
+          "op": "discard",
+          "origin": {
+            "for_op": null,
+            "kind": "inserted",
+            "reason": "discarded identities are traced out at the end of the plan",
+            "strategy": "deferred-discard"
+          },
+          "qubit": 0
+        },
+        {
+          "op": "discard",
+          "origin": {
+            "for_op": null,
+            "kind": "inserted",
+            "reason": "discarded identities are traced out at the end of the plan",
+            "strategy": "deferred-discard"
+          },
+          "qubit": 3
+        }
+      ],
+      "output": {
+        "items": [
+          0,
+          1
+        ],
+        "kind": "bits"
+      },
+      "qubits": [
+        {
+          "input": false,
+          "name": "s0",
+          "port": "ctrl"
+        },
+        {
+          "input": false,
+          "name": "s1"
+        },
+        {
+          "input": false,
+          "name": "s2"
+        },
+        {
+          "input": false,
+          "name": "s3",
+          "port": "target"
+        }
+      ]
+    },
+    "final_map": {
+      "a": 0,
+      "b": 3
+    },
+    "initial_map": {
+      "a": 0,
+      "b": 3
+    },
+    "schedule": {
+      "makespan": 1250000,
+      "missing_durations": [],
+      "slots": [
+        {
+          "conditional": false,
+          "end": 50000,
+          "inserted": false,
+          "label": "h",
+          "logical": 0,
+          "path": [
+            0
+          ],
+          "sites": [
+            0
+          ],
+          "start": 0
+        },
+        {
+          "conditional": false,
+          "end": 350000,
+          "inserted": true,
+          "label": "configure 0<->3 on",
+          "logical": 1,
+          "path": [
+            1
+          ],
+          "sites": [
+            0,
+            3
+          ],
+          "start": 50000
+        },
+        {
+          "conditional": false,
+          "end": 450000,
+          "inserted": false,
+          "label": "cx",
+          "logical": 1,
+          "path": [
+            2
+          ],
+          "sites": [
+            0,
+            3
+          ],
+          "start": 350000
+        },
+        {
+          "conditional": false,
+          "end": 1250000,
+          "inserted": false,
+          "label": "measure → b0",
+          "logical": 2,
+          "path": [
+            3
+          ],
+          "sites": [
+            0
+          ],
+          "start": 450000
+        },
+        {
+          "conditional": false,
+          "end": 1250000,
+          "inserted": false,
+          "label": "measure → b1",
+          "logical": 3,
+          "path": [
+            4
+          ],
+          "sites": [
+            3
+          ],
+          "start": 450000
+        }
+      ],
+      "unit": false
+    },
+    "strategies": [
+      {
+        "detail": "coupler 0<->3 switched on",
+        "from_sites": [
+          0,
+          3
+        ],
+        "logical_op": 1,
+        "path": [
+          0,
+          3
+        ],
+        "span": {
+          "end": 338,
+          "start": 330
+        },
+        "strategy": "coupler"
+      }
+    ]
+  },
+  "quality": {
+    "kind": "optimal",
+    "metric": "two_qubit_gates",
+    "scope": "gate-by-gate synthesis: each logical CX/CZ needs at least one native two-qubit gate",
+    "value": 1
+  },
+  "schema": "qf.qfc.v1",
+  "source": {
+    "bytes": 912,
+    "name": "examples/bell-adaptive.qfhdl",
+    "sha256": "96c7fb8284871640fe85c5223445e67a1d7da249be455d40021b9bb534c5624f"
+  },
+  "tool": {
+    "api": "qf.api.v1",
+    "language": "0.1",
+    "name": "qf-hdl",
+    "version": "0.1.0"
+  },
+  "units": {
+    "risk": "sum of -ln(1 - error) over operations",
+    "time": "ps"
+  },
+  "verification": {
+    "assumptions": [
+      "ideal operations (no noise); equivalence is exact up to 1e-9 in the Choi representation",
+      "fabric sites not holding a qubit start in |0⟩"
+    ],
+    "checks": [
+      {
+        "detail": "initial and final maps are injective and within the fabric",
+        "name": "site maps",
+        "status": "pass"
+      },
+      {
+        "detail": "all 7 operations are native to `AdaptiveLine`",
+        "name": "native operations",
+        "status": "pass"
+      },
+      {
+        "detail": "1 two-qubit operations act on active edges",
+        "name": "connectivity",
+        "status": "pass"
+      },
+      {
+        "detail": "2 placement directive(s) respected",
+        "name": "placement",
+        "status": "pass"
+      },
+      {
+        "detail": "4 sites, 2 bits (2 logical)",
+        "name": "register shape",
+        "status": "pass"
+      },
+      {
+        "detail": "1 two-qubit gates, 2 gates, 1 reconfigurations",
+        "name": "gate counts",
+        "status": "pass"
+      },
+      {
+        "detail": "preserve_layout = true",
+        "name": "layout claim",
+        "status": "pass"
+      },
+      {
+        "detail": "critical path re-timed at 1250000 ps",
+        "name": "timing",
+        "status": "pass"
+      },
+      {
+        "detail": "5 slots, no site overlaps, durations match the fabric",
+        "name": "schedule",
+        "status": "pass"
+      },
+      {
+        "detail": "holds on recomputed metrics",
+        "name": "require qubits <= 4",
+        "status": "pass"
+      },
+      {
+        "detail": "holds on recomputed metrics",
+        "name": "require latency <= 2us",
+        "status": "pass"
+      },
+      {
+        "detail": "2 logical branches compared with 0 reference qubit(s) entangled with the inputs",
+        "name": "instrument equivalence",
+        "status": "pass"
+      }
+    ],
+    "method": "independent re-check: structure, resources and timing recomputed from the physical plan; semantic equivalence by exact branch enumeration on the Choi state (inputs entangled with references)",
+    "recomputed": {
+      "configures": 1,
+      "gates": 2,
+      "latency": 1250000,
+      "preserve_layout": true,
+      "two_qubit_gates": 1
+    },
+    "requirements": [
+      {
+        "text": "qubits <= 4",
+        "truth": {
+          "value": "true"
+        }
+      },
+      {
+        "text": "latency <= 2us",
+        "truth": {
+          "value": "true"
+        }
+      }
+    ],
+    "schema": "qf.verify.v1",
+    "verdict": "verified"
+  }
+}

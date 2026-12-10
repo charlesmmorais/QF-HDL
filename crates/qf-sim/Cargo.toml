@@ -1,0 +1,29 @@
+[package]
+name = "qf-sim"
+description = "QF-HDL simulation backends: statevector, density matrix, exact branch enumeration, trajectories"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["parallel"]
+## Data-parallel kernels via rayon. Disable for wasm32.
+parallel = ["dep:rayon"]
+
+[dependencies]
+qf-ir.workspace = true
+num-complex.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon = { workspace = true, optional = true }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

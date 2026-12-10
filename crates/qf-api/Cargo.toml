@@ -1,0 +1,33 @@
+[package]
+name = "qf-api"
+description = "Versioned facade over the QF-HDL toolchain, shared by the CLI, MCP server, LSP and Studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["parallel"]
+## Data-parallel simulation kernels. Disable for wasm32.
+parallel = ["qf-sim/parallel"]
+
+[dependencies]
+qf-syntax.workspace = true
+qf-semantics.workspace = true
+qf-ir.workspace = true
+qf-fabric.workspace = true
+qf-compile.workspace = true
+qf-verify.workspace = true
+qf-sim.workspace = true
+qf-qfc.workspace = true
+qf-interop.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+qf-qfc.workspace = true
+
+[lints]
+workspace = true

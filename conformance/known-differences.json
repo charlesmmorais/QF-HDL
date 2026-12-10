@@ -1,0 +1,5 @@
+{
+  "schema": "qf.conformance.known.v1",
+  "note": "Grammar extensions the Rust parser implements ahead of the manuscript's EBNF. Each entry must be explained by its pattern: removing every match must make the reference accept the case. Entries that no longer explain any disagreement are reported as stale.",
+  "extensions": []
+}

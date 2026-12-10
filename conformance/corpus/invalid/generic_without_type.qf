@@ -1,0 +1,2 @@
+qfhdl 0.1;
+module M<const N>() { }

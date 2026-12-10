@@ -1,0 +1,16 @@
+[package]
+name = "qf-mcp"
+description = "Model Context Protocol server exposing the QF-HDL toolchain to AI agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qf-api = { workspace = true, features = ["parallel"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "qf-compile"
+description = "QF-HDL Adaptive Synthesis Engine: placement, routing strategies, scheduling and Synthesis Contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qf-syntax.workspace = true
+qf-ir.workspace = true
+qf-semantics.workspace = true
+qf-fabric.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+qf-sim.workspace = true
+serde_json.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

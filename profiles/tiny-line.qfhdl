@@ -1,0 +1,8 @@
+// TinyLine — manuscrito §5.2. Linha de 3 sítios, sem durações declaradas.
+qfhdl 0.1;
+fabric TinyLine {
+    sites 3;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    native { h, x, z, cx, measure, reset };
+}

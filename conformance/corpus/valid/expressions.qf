@@ -1,0 +1,9 @@
+qfhdl 0.1;
+module E() {
+    qubit q;
+    rz(-pi/4 + 2*pi/8) q;
+    rx((1.5 - 0.25) * 2) q;
+    if !(1 != 2) && true || 3 >= 2 { x q; } else { z q; }
+    discard q;
+}
+deploy E on F { require latency <= 2us && qubits <= 4 || two_qubit_gates == 1; require risk < 0.5; }

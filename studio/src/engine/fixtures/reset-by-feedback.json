@@ -1,0 +1,729 @@
+{
+  "source": "// Reset by measurement and feedback — manuscript §8.\nqfhdl 0.1;\n\nmodule ResetByFeedback() -> bit {\n    qubit q;\n    h q;\n    let m = measure q;\n    if m == 1 { x q; }\n    let result = measure q;\n    discard q;\n    return result;\n}\n",
+  "analysis": {
+    "check": {
+      "schema": "qf.check.v1",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "diagnostics": [],
+      "callables": [
+        {
+          "name": "ResetByFeedback",
+          "kind": "module",
+          "generics": [],
+          "instances": [
+            []
+          ],
+          "effects": [
+            "unitary",
+            "allocate",
+            "measure",
+            "discard_or_reset",
+            "classical_control_or_wait"
+          ],
+          "ports": []
+        }
+      ],
+      "fabrics": [],
+      "deploys": []
+    },
+    "outline": [
+      {
+        "kind": "module",
+        "name": "ResetByFeedback",
+        "range": {
+          "start": {
+            "line": 3,
+            "character": 0
+          },
+          "end": {
+            "line": 11,
+            "character": 1
+          },
+          "start_byte": 69,
+          "end_byte": 234
+        },
+        "selection_range": {
+          "start": {
+            "line": 3,
+            "character": 7
+          },
+          "end": {
+            "line": 3,
+            "character": 22
+          },
+          "start_byte": 76,
+          "end_byte": 91
+        }
+      }
+    ],
+    "completions": [
+      {
+        "label": "qfhdl",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "module",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "unitary",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "const",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "uint",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "in",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "inout",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "qubit",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "bit",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "bool",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "port",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "let",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "measure",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "adjoint",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "if",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "else",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "for",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "parallel",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "return",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "discard",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "fabric",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "sites",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "connect",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "native",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "switchable",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "initially",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "on",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "off",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "duration",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "error",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "deploy",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "place",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "at",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "require",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "prefer",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "minimize",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "pi",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "true",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "false",
+        "kind": "keyword",
+        "detail": "keyword"
+      },
+      {
+        "label": "h",
+        "kind": "gate",
+        "detail": "hq — 1-qubit gate"
+      },
+      {
+        "label": "x",
+        "kind": "gate",
+        "detail": "xq — 1-qubit gate"
+      },
+      {
+        "label": "y",
+        "kind": "gate",
+        "detail": "yq — 1-qubit gate"
+      },
+      {
+        "label": "z",
+        "kind": "gate",
+        "detail": "zq — 1-qubit gate"
+      },
+      {
+        "label": "s",
+        "kind": "gate",
+        "detail": "sq — 1-qubit gate"
+      },
+      {
+        "label": "t",
+        "kind": "gate",
+        "detail": "tq — 1-qubit gate"
+      },
+      {
+        "label": "rx",
+        "kind": "gate",
+        "detail": "rx(θ) q — 1-qubit gate"
+      },
+      {
+        "label": "ry",
+        "kind": "gate",
+        "detail": "ry(θ) q — 1-qubit gate"
+      },
+      {
+        "label": "rz",
+        "kind": "gate",
+        "detail": "rz(θ) q — 1-qubit gate"
+      },
+      {
+        "label": "cx",
+        "kind": "gate",
+        "detail": "cxa, b — 2-qubit gate"
+      },
+      {
+        "label": "cz",
+        "kind": "gate",
+        "detail": "cza, b — 2-qubit gate"
+      },
+      {
+        "label": "swap",
+        "kind": "gate",
+        "detail": "swapa, b — 2-qubit gate"
+      },
+      {
+        "label": "reset",
+        "kind": "gate",
+        "detail": "reset q — return a qubit to |0⟩"
+      },
+      {
+        "label": "measure",
+        "kind": "capability",
+        "detail": "fabric capability"
+      },
+      {
+        "label": "configure",
+        "kind": "capability",
+        "detail": "fabric capability"
+      },
+      {
+        "label": "qubits",
+        "kind": "metric",
+        "detail": "peak number of occupied sites, including auxiliaries"
+      },
+      {
+        "label": "latency",
+        "kind": "metric",
+        "detail": "duration of the critical path, including preparation, operations and measurement"
+      },
+      {
+        "label": "two_qubit_gates",
+        "kind": "metric",
+        "detail": "native two-qubit gates after decomposition"
+      },
+      {
+        "label": "depth",
+        "kind": "metric",
+        "detail": "layers of quantum operations with unit durations"
+      },
+      {
+        "label": "risk",
+        "kind": "metric",
+        "detail": "Σ −ln(1 − eᵢ) under independent errors; a proxy, not observed fidelity"
+      },
+      {
+        "label": "preserve_layout",
+        "kind": "metric",
+        "detail": "every identity ends on the site where it started"
+      },
+      {
+        "label": "gates",
+        "kind": "metric",
+        "detail": "all native gates after decomposition"
+      },
+      {
+        "label": "swaps",
+        "kind": "metric",
+        "detail": "SWAP operations inserted by routing"
+      },
+      {
+        "label": "ResetByFeedback",
+        "kind": "callable",
+        "detail": "module declared in this file"
+      }
+    ]
+  },
+  "elaborate": {
+    "schema": "qf.circuit.v1",
+    "module": "ResetByFeedback",
+    "generic_args": [],
+    "effects": [
+      "unitary",
+      "allocate",
+      "measure",
+      "discard_or_reset",
+      "classical_control_or_wait"
+    ],
+    "circuit": {
+      "name": "ResetByFeedback",
+      "qubits": [
+        {
+          "name": "q",
+          "input": false
+        }
+      ],
+      "bits": [
+        "m",
+        "result"
+      ],
+      "ops": [
+        {
+          "op": "gate",
+          "gate": "h",
+          "qubits": [
+            0
+          ],
+          "span": {
+            "start": 120,
+            "end": 124
+          },
+          "origin": {
+            "kind": "source"
+          }
+        },
+        {
+          "op": "measure",
+          "qubit": 0,
+          "bit": 0,
+          "span": {
+            "start": 129,
+            "end": 147
+          },
+          "origin": {
+            "kind": "source"
+          }
+        },
+        {
+          "op": "if",
+          "cond": {
+            "k": "binary",
+            "op": "eq",
+            "a": {
+              "k": "bit",
+              "bit": 0
+            },
+            "b": {
+              "k": "int",
+              "v": 1
+            }
+          },
+          "then_ops": [
+            {
+              "op": "gate",
+              "gate": "x",
+              "qubits": [
+                0
+              ],
+              "span": {
+                "start": 164,
+                "end": 168
+              },
+              "origin": {
+                "kind": "source"
+              }
+            }
+          ],
+          "span": {
+            "start": 152,
+            "end": 170
+          },
+          "origin": {
+            "kind": "source"
+          }
+        },
+        {
+          "op": "measure",
+          "qubit": 0,
+          "bit": 1,
+          "span": {
+            "start": 175,
+            "end": 198
+          },
+          "origin": {
+            "kind": "source"
+          }
+        },
+        {
+          "op": "discard",
+          "qubit": 0,
+          "span": {
+            "start": 203,
+            "end": 213
+          },
+          "origin": {
+            "kind": "source"
+          }
+        }
+      ],
+      "output": {
+        "kind": "bits",
+        "items": [
+          1
+        ]
+      }
+    },
+    "listing": "h q;\nm = measure q;\nif (m == 1) {\n    x q;\n}\nresult = measure q;\ndiscard q;\n"
+  },
+  "run": {
+    "schema": "qf.run.v1",
+    "backend": "state_vector",
+    "method": "exact_then_sample",
+    "shots": 1024,
+    "seed": 85961500,
+    "key_bits": [
+      "result"
+    ],
+    "counts": {
+      "0": 1024
+    },
+    "exact": {
+      "outcomes": [
+        [
+          "0",
+          1.0
+        ]
+      ],
+      "branches": 2
+    },
+    "steps": [
+      {
+        "step": 0,
+        "label": "initial state",
+        "bits": [
+          -1,
+          -1
+        ],
+        "alive": [
+          true
+        ],
+        "qubits": [
+          {
+            "bloch": [
+              0.0,
+              -0.0,
+              1.0
+            ],
+            "purity": 1.0,
+            "entropy": 0.0,
+            "p1": 0.0
+          }
+        ],
+        "probabilities": [
+          1.0,
+          0.0
+        ],
+        "amplitudes": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "step": 1,
+        "label": "h q",
+        "span": {
+          "start": 120,
+          "end": 124
+        },
+        "bits": [
+          -1,
+          -1
+        ],
+        "alive": [
+          true
+        ],
+        "qubits": [
+          {
+            "bloch": [
+              1.0000000000000002,
+              -0.0,
+              0.0
+            ],
+            "purity": 1.0,
+            "entropy": 0.0,
+            "p1": 0.5000000000000001
+          }
+        ],
+        "probabilities": [
+          0.5000000000000001,
+          0.5000000000000001
+        ],
+        "amplitudes": [
+          [
+            0.7071067811865476,
+            0.0
+          ],
+          [
+            0.7071067811865476,
+            0.0
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "label": "m = measure q",
+        "span": {
+          "start": 129,
+          "end": 147
+        },
+        "bits": [
+          0,
+          -1
+        ],
+        "alive": [
+          true
+        ],
+        "qubits": [
+          {
+            "bloch": [
+              0.0,
+              -0.0,
+              1.0000000000000004
+            ],
+            "purity": 1.0,
+            "entropy": 0.0,
+            "p1": 0.0
+          }
+        ],
+        "probabilities": [
+          1.0000000000000004,
+          0.0
+        ],
+        "amplitudes": [
+          [
+            1.0000000000000002,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "label": "result = measure q",
+        "span": {
+          "start": 175,
+          "end": 198
+        },
+        "bits": [
+          0,
+          0
+        ],
+        "alive": [
+          true
+        ],
+        "qubits": [
+          {
+            "bloch": [
+              0.0,
+              -0.0,
+              1.0000000000000004
+            ],
+            "purity": 1.0,
+            "entropy": 0.0,
+            "p1": 0.0
+          }
+        ],
+        "probabilities": [
+          1.0000000000000004,
+          0.0
+        ],
+        "amplitudes": [
+          [
+            1.0000000000000002,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "label": "discard q",
+        "span": {
+          "start": 203,
+          "end": 213
+        },
+        "bits": [
+          0,
+          0
+        ],
+        "alive": [
+          false
+        ],
+        "qubits": [
+          {
+            "bloch": [
+              0.0,
+              -0.0,
+              1.0000000000000004
+            ],
+            "purity": 1.0,
+            "entropy": 0.0,
+            "p1": 0.0
+          }
+        ],
+        "probabilities": [
+          1.0000000000000004,
+          0.0
+        ],
+        "amplitudes": [
+          [
+            1.0000000000000002,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "ideal model: no noise, no timing",
+      "steps follow one seeded trajectory"
+    ]
+  }
+}

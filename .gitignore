@@ -1,0 +1,11 @@
+/target
+**/target
+node_modules/
+dist/
+studio/src-tauri/gen/
+*.log
+.DS_Store
+*.tsbuildinfo
+
+# Local agent/editor settings (machine-specific)
+.claude/

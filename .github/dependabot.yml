@@ -1,0 +1,50 @@
+version: 2
+
+updates:
+  - package-ecosystem: cargo
+    directories: ["/", "/studio/src-tauri"]
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies", "rust"]
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      rust-minor:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: npm
+    directory: /studio
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies", "studio"]
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      codemirror:
+        patterns: ["@codemirror/*", "@lezer/*"]
+      tauri:
+        patterns: ["@tauri-apps/*"]
+      lint-and-test:
+        patterns: ["eslint*", "@eslint/*", "typescript-eslint", "vitest", "@vitest/*", "jsdom", "@testing-library/*"]
+      npm-minor:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet (see studio/README.md).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies", "ci"]
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]

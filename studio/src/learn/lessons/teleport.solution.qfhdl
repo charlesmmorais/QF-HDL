@@ -1,0 +1,21 @@
+qfhdl 0.1;
+
+// Teleport |+> from `src` to `b`, then read `b` in the X basis.
+module TeleportPlus() -> bit {
+    qubit src, a, b;
+    h src;
+    h a;
+    cx a, b;
+    cx src, a;
+    h src;
+    let mz = measure src;
+    let mx = measure a;
+    if mx == 1 { x b; }
+    if mz == 1 { z b; }
+    h b;
+    let out = measure b;
+    discard src;
+    discard a;
+    discard b;
+    return out;
+}

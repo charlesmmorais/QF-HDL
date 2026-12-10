@@ -1,0 +1,20 @@
+// Grade 3x3 hipotética (valores ilustrativos), com acopladores diagonais comutáveis.
+// Sítios: 0 1 2 / 3 4 5 / 6 7 8
+qfhdl 0.1;
+fabric Grid3x3 {
+    sites 9;
+    connect 0 <-> 1; connect 1 <-> 2;
+    connect 3 <-> 4; connect 4 <-> 5;
+    connect 6 <-> 7; connect 7 <-> 8;
+    connect 0 <-> 3; connect 3 <-> 6;
+    connect 1 <-> 4; connect 4 <-> 7;
+    connect 2 <-> 5; connect 5 <-> 8;
+    switchable 0 <-> 4 initially off;
+    switchable 4 <-> 8 initially off;
+    native { h, x, y, z, s, t, rx, ry, rz, cx, cz, measure, reset };
+    duration h = 30ns; duration x = 30ns; duration y = 30ns; duration z = 0ns;
+    duration s = 0ns; duration t = 0ns; duration rx = 30ns; duration ry = 30ns; duration rz = 0ns;
+    duration cx = 120ns; duration cz = 100ns;
+    duration measure = 600ns; duration reset = 400ns; duration configure = 250ns;
+    error h = 0.0005; error x = 0.0005; error cx = 0.006; error cz = 0.005; error measure = 0.01;
+}

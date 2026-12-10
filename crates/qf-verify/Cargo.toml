@@ -1,0 +1,23 @@
+[package]
+name = "qf-verify"
+description = "Independent verification of QF-HDL synthesis plans"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qf-ir.workspace = true
+qf-fabric.workspace = true
+qf-compile.workspace = true
+qf-sim = { workspace = true, default-features = false }
+serde.workspace = true
+
+[dev-dependencies]
+qf-syntax.workspace = true
+qf-semantics.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

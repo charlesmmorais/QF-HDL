@@ -1,0 +1,57 @@
+name: Bug report / Relato de erro
+description: Something in the compiler, simulator, CLI, MCP, LSP or Studio behaves incorrectly.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Portuguese or English are both welcome. / Obrigado! Pode escrever em português ou inglês.
+        **Security issues:** do not open a public issue — see [SECURITY.md](../blob/main/SECURITY.md).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Language / parser / diagnostics
+        - Synthesis (qf build) / verification / QFC
+        - Simulation (qf run)
+        - OpenQASM import/export
+        - CLI
+        - MCP server
+        - LSP server
+        - QF Studio (desktop)
+        - QF Studio (web preview)
+        - Documentation / manuscript
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Minimal QF-HDL source
+      description: The smallest program that reproduces the problem.
+      render: text
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Prefer `qf --json …` output; it carries the schema and tool versions.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `qf --version`, or the engine version shown in the QF Studio status bar.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 / macOS 15 / Ubuntu 24.04

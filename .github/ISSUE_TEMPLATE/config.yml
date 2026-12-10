@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussion / Dúvidas e discussões
+    url: https://github.com/charlesmmorais/QF-HDL/discussions
+    about: Usage questions, teaching with QF-HDL, research ideas.
+  - name: Report a vulnerability / Relatar vulnerabilidade
+    url: https://github.com/charlesmmorais/QF-HDL/security/advisories/new
+    about: Private report to the maintainers. Do not open a public issue.

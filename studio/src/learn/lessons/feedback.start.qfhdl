@@ -1,0 +1,12 @@
+qfhdl 0.1;
+
+// Measure, and flip the qubit back if the result was 1.
+module ResetByFeedback() -> bit {
+    qubit q;
+    h q;
+    let m = measure q;
+    // your correction here
+    let result = measure q;
+    discard q;
+    return result;
+}

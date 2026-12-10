@@ -1,0 +1,13 @@
+// Fragmento heavy-hex hipotético de 12 sítios (valores ilustrativos).
+qfhdl 0.1;
+fabric HeavyHexMini {
+    sites 12;
+    connect 0 <-> 1; connect 1 <-> 2; connect 2 <-> 3; connect 3 <-> 4;
+    connect 0 <-> 5; connect 4 <-> 6;
+    connect 5 <-> 7; connect 6 <-> 11;
+    connect 7 <-> 8; connect 8 <-> 9; connect 9 <-> 10; connect 10 <-> 11;
+    native { x, rz, cx, measure, reset, h };
+    duration x = 35ns; duration h = 35ns; duration rz = 0ns; duration cx = 300ns;
+    duration measure = 1200ns; duration reset = 900ns;
+    error x = 0.0003; error h = 0.0003; error cx = 0.008; error measure = 0.015;
+}

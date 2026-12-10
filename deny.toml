@@ -1,0 +1,62 @@
+# cargo-deny policy: licenses, advisories, bans and sources.
+# Applied to the workspace and to the Studio backend (studio/src-tauri):
+#   cargo deny check
+#   cargo deny --manifest-path studio/src-tauri/Cargo.toml check   (finds this file by walking up)
+
+[graph]
+all-features = true
+
+[advisories]
+# Vulnerabilities, unsound and yanked crates fail at any depth. "Unmaintained"
+# fails only for our direct dependencies: transitive ones (today, unic-* and
+# proc-macro-error through Tauri) have no upgrade path we control and are
+# tracked upstream. Any ignore needs a reason and a review date.
+unmaintained = "workspace"
+ignore = []
+
+[licenses]
+# Permissive licenses compatible with distributing QF-HDL under Apache-2.0.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+# MPL-2.0 is file-level copyleft: compatible with Apache-2.0 distribution when
+# the files are used unmodified, as here. Allowed only for these crates, all
+# reached through Tauri (CSS parsing in tauri-utils, `dirs` support).
+[[licenses.exceptions]]
+crate = "cssparser"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "cssparser-macros"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "dtoa-short"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "option-ext"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "selectors"
+allow = ["MPL-2.0"]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

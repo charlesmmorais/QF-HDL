@@ -1,0 +1,9 @@
+[
+  { "id": "bell", "section": "§4", "module": "Bell", "args": [], "expect": { "kind": "distribution", "outcomes": { "00": 0.5, "11": 0.5 } }, "mustContain": [] },
+  { "id": "ownership", "section": "§6.4", "module": "Parity", "args": [], "expect": { "kind": "clean" }, "mustContain": ["cx a, anc"] },
+  { "id": "routing", "section": "§7", "module": "Far", "args": [], "expect": { "kind": "verified", "requirement": "two_qubit_gates <= 3" }, "mustContain": [] },
+  { "id": "feedback", "section": "§8", "module": "ResetByFeedback", "args": [], "expect": { "kind": "distribution", "outcomes": { "0": 1 } }, "mustContain": ["h q"] },
+  { "id": "adjoint", "section": "§6.3", "module": "Echo", "args": [], "expect": { "kind": "distribution", "outcomes": { "0": 1 } }, "mustContain": ["adjoint", "Prepare(q)"] },
+  { "id": "ghz", "section": "§5", "module": "GHZ", "args": [4], "expect": { "kind": "distribution", "outcomes": { "0000": 0.5, "1111": 0.5 } }, "mustContain": [] },
+  { "id": "teleport", "section": "§8.2", "module": "TeleportPlus", "args": [], "expect": { "kind": "distribution", "outcomes": { "0": 1 } }, "mustContain": ["h src", "cx src, a"] }
+]

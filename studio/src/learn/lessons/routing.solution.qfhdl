@@ -1,0 +1,25 @@
+qfhdl 0.1;
+
+module Far() -> bit[2] {
+    qubit a @port(left), b @port(right);
+    h a;
+    cx a, b;
+    let result = measure [a, b];
+    discard a;
+    discard b;
+    return result;
+}
+
+fabric TinyLine {
+    sites 3;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    native { h, x, z, cx, swap, measure, reset };
+}
+
+deploy Far on TinyLine {
+    place left at 0;
+    place right at 2;
+    require two_qubit_gates <= 3;
+    prefer minimize two_qubit_gates;
+}

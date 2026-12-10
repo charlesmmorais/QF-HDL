@@ -1,0 +1,8 @@
+// Perfil virtual IDEAL (rotulado): linha de 3 sítios com conjunto universal de portas.
+qfhdl 0.1;
+fabric IdealLine3 {
+    sites 3;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    native { h, x, y, z, s, t, rx, ry, rz, cx, cz, swap, measure, reset };
+}

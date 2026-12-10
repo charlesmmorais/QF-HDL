@@ -1,0 +1,22 @@
+{
+  "title": "QF-HDL: a description language for reconfigurable quantum architectures",
+  "description": "QF-HDL (Quantum Fabric Hardware Description Language) separates the program (module), the physical fabric (fabric) and a Synthesis Contract (deploy). Reference implementation in Rust: compiler with linear ownership checking, adaptive synthesis with an independent verifier, simulators, reproducible QFC files, OpenQASM 3 interoperability, CLI/MCP/LSP and the QF Studio desktop environment. Research prototype; not a ratified standard.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Morais Magalhães, Charles"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "quantum computing",
+    "hardware description language",
+    "quantum compilation",
+    "field-programmable qubit arrays",
+    "linear types",
+    "synthesis",
+    "verification",
+    "Rust"
+  ],
+  "language": "eng"
+}

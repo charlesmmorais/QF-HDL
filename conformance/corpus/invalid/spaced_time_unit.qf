@@ -1,0 +1,2 @@
+qfhdl 0.1;
+deploy M on F { require latency <= 2 us; }
