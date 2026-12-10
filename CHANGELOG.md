@@ -24,6 +24,7 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ### Fixed
 
+- **`qf check` resolves deployment targets.** A `deploy` naming an undeclared module or fabric, a `unitary`, or the wrong number of generic arguments now fails `check` with E4005, as `qf build` already did. Before, `check`, the LSP and the Studio editor accepted such a file without any diagnostic.
 - **Elaboration no longer panics** when both branches of an `if` on a measurement result allocate qubits; qubits allocated inside a branch are checked by that branch's scope and excluded from the branch join (E1004).
 
 [Unreleased]: https://github.com/charlesmmorais/QF-HDL/commits/main
