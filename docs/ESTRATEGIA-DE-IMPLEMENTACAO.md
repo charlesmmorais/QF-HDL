@@ -1,6 +1,6 @@
 # QF-HDL — Estratégia de implementação (proposta para discussão)
 
-**Base:** `QF-HDL-v0.1-Manuscrito-de-Pesquisa.md` (rev. 3, 09/12/2026)
+**Base:** `spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md` (rev. 3, 09/12/2026)
 **Estado:** aprovada com ajustes em 09/12/2026; implementação em andamento.
 
 ### Decisões aprovadas

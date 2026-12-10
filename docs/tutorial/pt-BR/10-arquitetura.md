@@ -284,7 +284,7 @@ Não há resposta única: este é o tipo de pergunta que a QF-HDL foi feita para
 
 - **QF Studio** ([`studio/`](../../../studio/README.md)): as mesmas análises, com visualização da malha, da linha do tempo, do circuito e do estado, e um modo Aprender com exercícios corrigidos.
 - **Agentes de IA:** `qf mcp` expõe as mesmas ferramentas a assistentes compatíveis com o Model Context Protocol (manuscrito §13), com a mesma verificação.
-- **A especificação:** o [manuscrito](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) detalha a semântica (§6), a síntese (§7), as hipóteses de pesquisa (§14) e o roteiro (§15).
+- **A especificação:** o [manuscrito](../../spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) detalha a semântica (§6), a síntese (§7), as hipóteses de pesquisa (§14) e o roteiro (§15).
 - **Contribuir:** veja [CONTRIBUTING.md](../../../CONTRIBUTING.md). Dúvidas sobre a especificação têm um formulário próprio de *issue*.
 
 ## Resumo
