@@ -38,5 +38,5 @@ Os programas ficam em [`docs/tutorial/programs/`](../programs/).
 Abra um terminal nessa pasta e digite os comandos de cada lição: tudo o que aparece depois de `$` é o que você digita, e o restante é o que a ferramenta responde.
 Os exercícios pedem pequenas alterações nos arquivos; se quiser recomeçar, restaure o arquivo com `git checkout -- docs/tutorial/programs`.
 
-Para ir além do tutorial, a referência é o [manuscrito da especificação](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md).
+Para ir além do tutorial, consulte as regras exatas no [manual de referência](../../manual/pt-BR/README.md); a especificação normativa é o [manuscrito](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md).
 As lições citam as seções correspondentes (por exemplo, §6.2).

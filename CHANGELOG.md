@@ -6,6 +6,10 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ## [Unreleased]
 
+### Added
+
+- **Reference manual** (`docs/manual/`), in Portuguese and English: lexical structure, files and version, types and expressions, modules and calls, `unitary` and `adjoint`, gates with their matrices, measurement and control, linear ownership and effects, fabrics, OpenQASM import and logical export, the `qf` command-line reference, a diagnostics appendix and a glossary. Chapters on deployments and contracts, synthesis results, the verifier, QFC evidence and implementation limits are in preparation. `crates/qf-cli/tests/manual.rs` runs every example and command against the tools, requires identical code blocks in both languages, checks that grammar excerpts come from manuscript §11, that the diagnostics appendix lists the catalog, that the CLI chapter shows the help of every subcommand, and that links and anchors resolve. The tutorial and the manual share one test harness (`crates/qf-cli/tests/support/`), which gains an opt-in `QF_DOCS_BLESS=1` mode to rewrite outputs after intentional changes.
+
 ## [0.1.0] - 2026-12-10
 
 First release. The language specification v0.1 is frozen at manuscript revision 6: later language changes go to v0.2, and v0.1 receives only corrections of factual errors.

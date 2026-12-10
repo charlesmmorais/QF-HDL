@@ -11,7 +11,7 @@
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](rust-toolchain.toml)
 
-[English](README.md) · [Primeiros passos](docs/pt-BR/primeiros-passos.md) · [Tutorial](docs/tutorial/pt-BR/README.md) · [Especificação (manuscrito)](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) ([tradução em inglês](QF-HDL-v0.1-Research-Manuscript.md)) · [Histórico de mudanças](CHANGELOG.md)
+[English](README.md) · [Primeiros passos](docs/pt-BR/primeiros-passos.md) · [Tutorial](docs/tutorial/pt-BR/README.md) · [Manual de referência](docs/manual/pt-BR/README.md) · [Especificação (manuscrito)](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) ([tradução em inglês](QF-HDL-v0.1-Research-Manuscript.md)) · [Histórico de mudanças](CHANGELOG.md)
 
 </div>
 
@@ -92,6 +92,7 @@ Passo a passo completo: **[docs/pt-BR/primeiros-passos.md](docs/pt-BR/primeiros-
 ## Ensino e pesquisa
 
 - **[Tutorial: do zero à arquitetura verificada](docs/tutorial/pt-BR/README.md)**, em português e inglês. Onze lições, do primeiro qubit à comparação de malhas e à leitura das evidências de compilação. Todos os comandos são executados pela suíte de testes, que confere a saída impressa.
+- **[Manual de referência](docs/manual/pt-BR/README.md)**, em português e inglês: sintaxe, semântica, regras, limites e diagnósticos de cada construção, a referência da linha de comando e o apêndice de diagnósticos. Os exemplos, os textos de ajuda, os excertos da gramática e a lista de diagnósticos são conferidos com as ferramentas pela suíte de testes.
 - **Modo Aprender** do QF Studio: sete exercícios corrigidos automaticamente. Um teste prova que cada solução de referência passa e que nenhum enunciado inicial já vem resolvido.
 - **Reprodutibilidade.** As execuções usam semente, o QFC é reproduzido byte a byte e todo resultado JSON identifica o esquema e a versão da ferramenta.
 - **Afirmações honestas.** Os planos são rotulados `optimal` (com o escopo da prova), `best_found`, `inconclusive`, `proven_infeasible` ou `no_plan_found`. Dado ausente gera *inconclusivo* (W4002), nunca aprovação silenciosa.
