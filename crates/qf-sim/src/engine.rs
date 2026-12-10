@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 
 use num_complex::Complex64 as C64;
 use qf_ir::{Circuit, GateKind, Op, OpKind, Output, SrcSpan};
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;

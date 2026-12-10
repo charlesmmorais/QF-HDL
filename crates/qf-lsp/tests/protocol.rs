@@ -91,7 +91,7 @@ fn editing_session() {
         "initialize",
         json!({ "capabilities": {}, "processId": null, "rootUri": null }),
     );
-    let caps = &init.result.unwrap()["capabilities"];
+    let caps = &init.response_result.unwrap()["capabilities"];
     assert_eq!(caps["textDocumentSync"], 2, "incremental sync");
     assert_eq!(caps["hoverProvider"], true);
     c.notify("initialized", json!({}));
@@ -113,7 +113,7 @@ fn editing_session() {
         "textDocument/codeAction",
         json!({ "textDocument": { "uri": URI }, "range": leak["range"], "context": { "diagnostics": [] } }),
     );
-    let actions = actions.result.unwrap();
+    let actions = actions.response_result.unwrap();
     let fix = &actions.as_array().unwrap()[0];
     assert_eq!(fix["kind"], "quickfix");
     let edits = fix["edit"]["changes"][URI].as_array().unwrap();
@@ -136,12 +136,18 @@ fn editing_session() {
 
     // Hover and definition on `a` in `cx a, b;` (now line 4).
     let at = json!({ "textDocument": { "uri": URI }, "position": pos(4, 7) });
-    let hover = c.request("textDocument/hover", at.clone()).result.unwrap();
+    let hover = c
+        .request("textDocument/hover", at.clone())
+        .response_result
+        .unwrap();
     assert!(
         hover["contents"]["value"].as_str().unwrap().contains('a'),
         "{hover}"
     );
-    let def = c.request("textDocument/definition", at).result.unwrap();
+    let def = c
+        .request("textDocument/definition", at)
+        .response_result
+        .unwrap();
     assert_eq!(def["range"]["start"]["line"], 2, "{def}");
 
     let symbols = c
@@ -149,7 +155,7 @@ fn editing_session() {
             "textDocument/documentSymbol",
             json!({ "textDocument": { "uri": URI } }),
         )
-        .result
+        .response_result
         .unwrap();
     assert_eq!(symbols[0]["name"], "Bell");
 
@@ -158,7 +164,7 @@ fn editing_session() {
             "textDocument/completion",
             json!({ "textDocument": { "uri": URI }, "position": pos(5, 0) }),
         )
-        .result
+        .response_result
         .unwrap();
     let labels: Vec<&str> = completion
         .as_array()
@@ -171,7 +177,7 @@ fn editing_session() {
     }
 
     let unknown = c.request("textDocument/formatting", json!({ "textDocument": { "uri": URI }, "options": { "tabSize": 4, "insertSpaces": true } }));
-    assert_eq!(unknown.error.unwrap().code, -32601);
+    assert_eq!(unknown.response_result.unwrap_err().code, -32601);
 
     // Closing clears the editor's diagnostics.
     c.notify(
@@ -180,7 +186,7 @@ fn editing_session() {
     );
     assert_eq!(c.diagnostics()["diagnostics"], json!([]));
 
-    assert!(c.request("shutdown", Value::Null).error.is_none());
+    assert!(c.request("shutdown", Value::Null).response_result.is_ok());
     c.notify("exit", Value::Null);
     handle.join().unwrap();
 }
