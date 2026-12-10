@@ -32,7 +32,9 @@ impl Default for Limits {
     }
 }
 
-const TOL: f64 = 1e-9;
+/// Absolute tolerance on branch probabilities and on entries of the
+/// conditional Choi states (FP64 arithmetic).
+pub(crate) const TOL: f64 = 1e-9;
 const PROB_EPS: f64 = 1e-14;
 
 #[derive(Debug)]

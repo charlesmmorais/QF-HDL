@@ -2,7 +2,7 @@
 
 use qf_compile::{Options, Synthesis, compile_deploy};
 use qf_fabric::{Fabric, Layout};
-use qf_interop::{ExportOptions, Translation, to_openqasm3};
+use qf_interop::{Entry, ExportOptions, Level, Translation, to_openqasm3};
 use qf_ir::{Circuit, EffectSet};
 use qf_semantics::{Analysis, CallableSummary, check, elaborate};
 use qf_sim::{Engine, RunConfig, RunResult};
@@ -10,7 +10,7 @@ use qf_syntax::ast::{Decl, DeployDecl, File, GenericArg};
 use qf_syntax::diag::sort;
 use qf_syntax::parse;
 use qf_syntax::span::{LineIndex, Position, Span};
-use qf_verify::{Limits, Verdict, verify};
+use qf_verify::{CheckStatus, Limits, Verdict, verify};
 use serde::{Deserialize, Serialize};
 
 use crate::diagnostics::{ApiDiagnostic, Range};
@@ -477,25 +477,28 @@ impl Document {
         target: &ExportTarget,
         opts: &ExportOptions,
     ) -> Result<Translation, ApiError> {
-        let circuit = match target {
+        let (circuit, verification) = match target {
             ExportTarget::Logical {
                 module,
                 generic_args,
-            } => self.elaborate(module, generic_args)?.circuit,
+            } => (self.elaborate(module, generic_args)?.circuit, None),
             ExportTarget::Physical { deploy } => {
                 let b = self.build(deploy.as_deref(), &BuildOptions::default())?;
-                match b.synthesis.plan {
-                    Some(p) => p.circuit,
-                    None => {
-                        return Err(ApiError::NotFound {
-                            what: format!("`{}` has no plan to export", b.deploy),
-                            candidates: vec![],
-                        });
-                    }
-                }
+                let (Some(plan), Some(report)) = (b.synthesis.plan, b.verification) else {
+                    return Err(ApiError::NotFound {
+                        what: format!("`{}` has no plan to export", b.deploy),
+                        candidates: vec![],
+                    });
+                };
+                exportable(&b.deploy, &report)?;
+                (plan.circuit, Some(report))
             }
         };
-        to_openqasm3(&circuit, opts).map_err(ApiError::from)
+        let mut t = to_openqasm3(&circuit, opts)?;
+        if let Some(report) = verification {
+            stamp_verdict(&mut t, &report);
+        }
+        Ok(t)
     }
 
     // ── editor queries ──────────────────────────────────────────────────────
@@ -526,4 +529,131 @@ fn innermost<'a, T>(
     items
         .filter(|((s, e), _)| (*s as usize) <= offset && offset <= *e as usize)
         .min_by_key(|((s, e), _)| e - s)
+}
+
+/// A physical plan leaves the engine only with the verifier's verdict
+/// attached, and never once the verifier has refuted it.
+fn exportable(deploy: &str, report: &qf_verify::Report) -> Result<(), ApiError> {
+    if report.verdict == Verdict::Failed {
+        return Err(ApiError::Refuted {
+            deploy: deploy.to_owned(),
+            failed: checks_with(report, CheckStatus::Fail),
+        });
+    }
+    Ok(())
+}
+
+fn checks_with(report: &qf_verify::Report, status: CheckStatus) -> Vec<String> {
+    report
+        .checks
+        .iter()
+        .filter(|c| c.status == status)
+        .map(|c| c.name.clone())
+        .collect()
+}
+
+/// Record the verifier's verdict in a physical export: as a comment after the
+/// translation banner, and in the report when the plan is not verified.
+fn stamp_verdict(t: &mut Translation, report: &qf_verify::Report) {
+    let note = match report.verdict {
+        Verdict::Verified => "verified by the independent verifier (qf-verify)".to_owned(),
+        _ => format!(
+            "NOT VERIFIED: the independent verifier could not decide {}",
+            checks_with(report, CheckStatus::Undecided).join(", ")
+        ),
+    };
+    // After the `// Translation by …` banner, or at the top if there is none.
+    let banner_end = t
+        .text
+        .find("// Translation by")
+        .and_then(|i| t.text[i..].find('\n').map(|j| i + j + 1))
+        .unwrap_or(0);
+    t.text
+        .insert_str(banner_end, &format!("// Physical plan {note}.\n"));
+    if report.verdict != Verdict::Verified {
+        t.report.entries.push(Entry {
+            level: Level::Loss,
+            line: None,
+            message: format!("the physical plan is {note}; it carries no verification guarantee"),
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use qf_verify::{Check, RecomputedMetrics, Report};
+
+    use super::*;
+
+    fn report(verdict: Verdict, checks: &[(&str, CheckStatus)]) -> Report {
+        Report {
+            schema: qf_verify::SCHEMA.into(),
+            verdict,
+            checks: checks
+                .iter()
+                .map(|(name, status)| Check {
+                    name: (*name).into(),
+                    status: *status,
+                    detail: String::new(),
+                })
+                .collect(),
+            recomputed: RecomputedMetrics {
+                qubits: 2,
+                two_qubit_gates: 1,
+                gates: 2,
+                configures: 0,
+                depth: 2,
+                latency: None,
+                risk: None,
+                preserve_layout: true,
+            },
+            requirements: vec![],
+            assumptions: vec![],
+            method: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_refuted_plan_is_not_exportable() {
+        let r = report(
+            Verdict::Failed,
+            &[
+                ("connectivity", CheckStatus::Pass),
+                ("instrument equivalence", CheckStatus::Fail),
+            ],
+        );
+        assert_eq!(
+            exportable("Bell@Line", &r),
+            Err(ApiError::Refuted {
+                deploy: "Bell@Line".into(),
+                failed: vec!["instrument equivalence".into()],
+            })
+        );
+        for verdict in [Verdict::Verified, Verdict::Inconclusive] {
+            assert_eq!(exportable("Bell@Line", &report(verdict, &[])), Ok(()));
+        }
+    }
+
+    #[test]
+    fn the_verdict_follows_the_translation_banner() {
+        let mut t = Translation {
+            text: "OPENQASM 3.0;\n// Translation by qf-hdl from `Bell`.\nqubit[2] q;\n".into(),
+            report: qf_interop::Report::default(),
+        };
+        stamp_verdict(
+            &mut t,
+            &report(
+                Verdict::Inconclusive,
+                &[("require latency <= 2us", CheckStatus::Undecided)],
+            ),
+        );
+        assert_eq!(
+            t.text,
+            "OPENQASM 3.0;\n\
+             // Translation by qf-hdl from `Bell`.\n\
+             // Physical plan NOT VERIFIED: the independent verifier could not decide require latency <= 2us.\n\
+             qubit[2] q;\n"
+        );
+        assert!(!t.report.is_lossless());
+    }
 }

@@ -764,3 +764,30 @@ fn valid_deployments_stay_clean() {
         "{DEPLOY_PRELUDE}deploy Ghz<2> on Line {{ }}\ndeploy Ghz<3> on Line {{ }}\n"
     ));
 }
+
+#[test]
+fn e1020_elaboration_is_bounded() {
+    let huge = [
+        // An empty loop still costs one step per iteration.
+        "qfhdl 0.1; module M() { for i in 0..1000000000000 { } }",
+        // Nested loops multiply.
+        "qfhdl 0.1; module M() { qubit q; for i in 0..100000 { for j in 0..100000 { x q; } } discard q; }",
+        // One statement on a large register emits many operations; calls inline.
+        "qfhdl 0.1; unitary U(inout qubit[4096] r) { h r; }
+         module M() { qubit r[4096]; for i in 0..1000 { U(r); } discard r; }",
+    ];
+    for src in huge {
+        // Terminates: the budget stops it after about a million steps.
+        let c = codes(src);
+        assert_eq!(
+            c.iter().filter(|x| *x == "E1020").count(),
+            1,
+            "{src}: {c:?}"
+        );
+    }
+    // Large but bounded programs are untouched.
+    assert!(
+        codes("qfhdl 0.1; module M() { qubit q; for i in 0..10000 { x q; } discard q; }")
+            .is_empty()
+    );
+}

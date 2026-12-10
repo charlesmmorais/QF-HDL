@@ -272,20 +272,19 @@ fn count(ops: &[Op], two: &mut u32, all: &mut u32, configures: &mut u32) {
     }
 }
 
-/// Risk proxy Σ −ln(1 − e) over operations with a declared error rate.
-/// Returns `None` when the fabric declares no error rates at all, and the
-/// capabilities assumed error-free otherwise.
+/// Risk proxy Σ −ln(1 − e) over every operation of the plan; both branches of
+/// an `if` count, conservatively.
+///
+/// The proxy is known only when every capability the plan uses has a declared
+/// error rate: an operation without one is not assumed perfect, it makes the
+/// risk unknown (§7.2). The second value lists the capabilities without a rate.
 pub fn risk(circuit: &Circuit, fabric: &Fabric) -> (Option<f64>, Vec<String>) {
-    if fabric.errors.is_empty() {
-        return (None, vec![]);
-    }
     fn go(ops: &[Op], fabric: &Fabric, sum: &mut f64, unrated: &mut BTreeSet<String>) {
         for op in ops {
             if let OpKind::If {
                 then_ops, else_ops, ..
             } = &op.kind
             {
-                // Conservative: both branches count.
                 go(then_ops, fabric, sum, unrated);
                 go(else_ops, fabric, sum, unrated);
             } else if let Some(c) = capability(&op.kind) {
@@ -301,7 +300,66 @@ pub fn risk(circuit: &Circuit, fabric: &Fabric) -> (Option<f64>, Vec<String>) {
     let mut sum = 0.0;
     let mut unrated = BTreeSet::new();
     go(&circuit.ops, fabric, &mut sum, &mut unrated);
-    (Some(sum), unrated.into_iter().collect())
+    (
+        unrated.is_empty().then_some(sum),
+        unrated.into_iter().collect(),
+    )
+}
+
+/// Peak number of sites holding state at once (the `qubits` metric).
+///
+/// A site holds state from its first use, or from the start when `initial`
+/// places a qubit there, to its last use, or to the end when `final_sites`
+/// leaves a qubit there and that use is not a discard. Uses are operations on
+/// the site's state (gates, measurement, reset, discard); switching a coupler
+/// is not one. Every site an `if` touches is used at the position of the `if`.
+/// The measure is conservative: a site counts between two uses even when it
+/// holds |0⟩ in between.
+pub fn occupancy(circuit: &Circuit, initial: &[u32], final_sites: &[u32]) -> u32 {
+    fn used(op: &Op, out: &mut BTreeSet<u32>) {
+        match &op.kind {
+            OpKind::If {
+                then_ops, else_ops, ..
+            } => then_ops.iter().chain(else_ops).for_each(|o| used(o, out)),
+            OpKind::Configure { .. } => {}
+            k => out.extend(k.qubits()),
+        }
+    }
+    let n = circuit.ops.len();
+    // Positions: 0 = start, 1..=n = operations, n + 1 = end.
+    let mut span: BTreeMap<u32, (usize, usize, bool)> = BTreeMap::new();
+    for s in initial {
+        span.insert(*s, (0, 0, false));
+    }
+    for (i, op) in circuit.ops.iter().enumerate() {
+        let mut sites = BTreeSet::new();
+        used(op, &mut sites);
+        let discard = matches!(op.kind, OpKind::Discard { .. });
+        for s in sites {
+            let e = span.entry(s).or_insert((i + 1, i + 1, false));
+            e.1 = i + 1;
+            e.2 = discard;
+        }
+    }
+    for s in final_sites {
+        if let Some(e) = span.get_mut(s) {
+            if !e.2 {
+                e.1 = n + 1;
+            }
+        }
+    }
+    let mut delta = vec![0i64; n + 3];
+    for (first, last, _) in span.values() {
+        delta[*first] += 1;
+        delta[*last + 1] -= 1;
+    }
+    let mut live = 0i64;
+    let mut peak = 0i64;
+    for d in delta {
+        live += d;
+        peak = peak.max(live);
+    }
+    u32::try_from(peak).unwrap_or(u32::MAX)
 }
 
 /// All metrics of a native physical plan.
@@ -309,7 +367,6 @@ pub fn metrics(
     circuit: &Circuit,
     fabric: &Fabric,
     schedule: &Schedule,
-    peak_sites: u32,
     swaps: u32,
     initial: &[u32],
     final_sites: &[u32],
@@ -317,14 +374,14 @@ pub fn metrics(
     let (mut two, mut all, mut configures) = (0, 0, 0);
     count(&circuit.ops, &mut two, &mut all, &mut configures);
     Metrics {
-        qubits: peak_sites,
+        qubits: occupancy(circuit, initial, final_sites),
         latency: (!schedule.unit).then_some(schedule.makespan),
         two_qubit_gates: two,
         depth: depth(circuit),
         risk: risk(circuit, fabric).0,
         preserve_layout: initial == final_sites,
         gates: all,
-        swaps,
+        swaps: Some(swaps),
         configures,
     }
 }

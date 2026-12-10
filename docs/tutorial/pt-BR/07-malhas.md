@@ -78,7 +78,7 @@ GHZ@Line4  best found, not proven optimal — best of all 6 placements × 4 poli
     line 7   swap            1 SWAP(s); final layout free
     line 7   swap            1 SWAP(s); final layout free
   explored    24 candidates (6 placements × 4 policies), exhaustive; Pareto set 2
-  verifier    verified (10 independent checks)
+  verifier    verified (13 independent checks)
 ```
 
 (`--no-qfc` evita gravar o arquivo de evidência, assunto da lição 9.)
@@ -89,7 +89,7 @@ Linha a linha:
 - **`policy` e `strategies`.** Para cada `cx`, o compilador mostra a estratégia usada e a linha do código-fonte de origem. A primeira interação é direta (sítios vizinhos); nas outras, um **SWAP** troca dois qubits de lugar para aproximá-los.
 - **`placement`.** Com `q[0]` fixo no sítio 0, sobram 3! = 6 maneiras de posicionar os demais; para cada uma, 4 políticas de roteamento. A exploração de 24 candidatos é **exaustiva**.
 - **`Pareto set 2`.** Dois candidatos são não dominados: nenhum é melhor que o outro em todas as métricas. A preferência declarada escolhe entre eles.
-- **`verifier`.** Um verificador independente do sintetizador refaz 10 checagens sobre o plano (portas nativas, conectividade, posicionamento, tempos, equivalência com o circuito lógico e outras). Um plano só sai do compilador depois de passar por ele.
+- **`verifier`.** Um verificador independente do sintetizador refaz 13 checagens sobre o plano (portas nativas, conectividade, posicionamento, tempos, recontagem de cada métrica que o contrato pode citar, equivalência com o circuito lógico e outras). Um plano só sai do compilador depois de passar por ele.
 
 ## O circuito físico
 
@@ -100,6 +100,7 @@ $ qf export line.qfhdl --physical
 OPENQASM 3.0;
 include "stdgates.inc";
 // Translation by qf-hdl 0.1.0 from `GHZ`.
+// Physical plan verified by the independent verifier (qf-verify).
 // q[0] = s0 (@port data[0])
 // q[1] = s1 (@port data[1])
 // q[2] = s2 (@port data[2])
@@ -148,7 +149,7 @@ GHZ@Line4  best found, not proven optimal — best of all 6 placements × 4 poli
     line 7   bridge          4-CX bridge over 2 hops; sites [2] restored for any state
     line 7   direct          sites 1 and 0 are adjacent
   explored    24 candidates (6 placements × 4 policies), exhaustive; Pareto set 1
-  verifier    verified (10 independent checks)
+  verifier    verified (13 independent checks)
 ```
 
 No meio da linha, `q[0]` tem dois vizinhos, e o qubit restante é alcançado por uma **ponte** (*bridge*): quatro `cx` que realizam a interação à distância e devolvem o sítio intermediário ao estado original, sem mover ninguém.

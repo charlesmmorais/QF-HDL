@@ -209,6 +209,13 @@ impl<'f> Index<'f> {
     }
 }
 
+/// Most units of elaboration work for one entry module: statements elaborated,
+/// loop iterations and operations emitted. Elaboration unrolls loops and
+/// inlines calls, so without a bound a short source (nested loops with large
+/// constant ranges) could exhaust time or memory in `qf check`, the language
+/// server or the MCP server. The bound is far above every example and lesson.
+pub const MAX_ELABORATION_WORK: u64 = 1 << 20;
+
 pub(crate) struct Elaborator<'f> {
     index: &'f Index<'f>,
     scopes: Vec<Scope>,
@@ -228,6 +235,10 @@ pub(crate) struct Elaborator<'f> {
     diags: Vec<Diagnostic>,
     facts: Facts,
     bit_names: HashMap<String, usize>,
+    /// Work spent so far, against [`MAX_ELABORATION_WORK`].
+    work: u64,
+    /// Set once the budget is exceeded; elaboration then stops (E1020).
+    exhausted: bool,
 }
 
 impl<'f> Elaborator<'f> {
@@ -246,7 +257,31 @@ impl<'f> Elaborator<'f> {
             diags: Vec::new(),
             facts: Facts::default(),
             bit_names: HashMap::new(),
+            work: 0,
+            exhausted: false,
         }
+    }
+
+    /// Spend `units` of elaboration work at `span`. Returns false, after
+    /// reporting E1020 once, when the budget is exhausted.
+    fn charge(&mut self, units: u64, span: Span) -> bool {
+        if self.exhausted {
+            return false;
+        }
+        self.work = self.work.saturating_add(units);
+        if self.work > MAX_ELABORATION_WORK {
+            self.exhausted = true;
+            self.err(
+                Diagnostic::error(
+                    "E1020",
+                    format!(
+                        "elaboration exceeds its limit of {MAX_ELABORATION_WORK} steps (statements, loop iterations and operations, after unrolling loops and inlining calls)"
+                    ),
+                )
+                .with_primary(span, "the limit is reached here"),
+            );
+        }
+        !self.exhausted
     }
 
     pub fn into_parts(self) -> (Circuit, BTreeMap<String, u32>, Vec<Diagnostic>, Facts) {
@@ -812,6 +847,9 @@ impl<'f> Elaborator<'f> {
     }
 
     fn stmt(&mut self, s: &Stmt, frame: Frame<'f>, out: &mut Vec<Op>) {
+        if !self.charge(1, s.span) {
+            return;
+        }
         let mut ops = Vec::new();
         let mut extra = EffectSet::EMPTY;
         match &s.kind {
@@ -994,6 +1032,9 @@ impl<'f> Elaborator<'f> {
                     return;
                 };
                 for i in a..b.max(a) {
+                    if !self.charge(1, s.span) {
+                        break;
+                    }
                     self.push_scope();
                     self.declare(
                         var,
@@ -1061,6 +1102,21 @@ impl<'f> Elaborator<'f> {
                     }
                 }
             }
+        }
+        // Operations of nested statements were charged where they arose.
+        let compound = matches!(
+            s.kind,
+            StmtKind::If { .. }
+                | StmtKind::For { .. }
+                | StmtKind::Parallel { .. }
+                | StmtKind::Call(_)
+                | StmtKind::Let {
+                    value: LetValue::Call(_),
+                    ..
+                }
+        );
+        if !compound {
+            self.charge(ops.len() as u64, s.span);
         }
         self.record_effects(s.span, &ops, extra);
         out.extend(ops);

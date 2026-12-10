@@ -185,6 +185,13 @@ fn export_logical_and_physical() {
         )
         .unwrap();
     assert!(physical.text.contains("qubit[4] q;"), "{}", physical.text);
+    assert!(
+        physical
+            .text
+            .contains("// Physical plan verified by the independent verifier"),
+        "{}",
+        physical.text
+    );
     // The coupler reconfiguration has no OpenQASM statement: a stated loss.
     assert!(!physical.report.is_lossless());
 }
@@ -236,4 +243,31 @@ fn hover_and_definition() {
     let def = d.definition(use_site).expect("definition of `a`");
     assert_eq!(def.start.line, 2);
     assert!(d.hover(use_site).is_some());
+}
+
+#[test]
+fn undecided_physical_plan_is_exported_marked_as_not_verified() {
+    // No durations: `require latency` cannot be decided, so the verdict is
+    // inconclusive. The export says so in the text and in its report.
+    let source = SOURCE
+        .replace("    duration h = 50ns;\n", "")
+        .replace("    duration cx = 100ns;\n", "");
+    let d = Document::new("bell.qf", source);
+    let t = d
+        .export_openqasm(
+            &ExportTarget::Physical { deploy: None },
+            &ExportOptions::default(),
+        )
+        .unwrap();
+    assert!(
+        t.text.contains("// Physical plan NOT VERIFIED"),
+        "{}",
+        t.text
+    );
+    assert!(
+        t.report
+            .entries
+            .iter()
+            .any(|e| e.message.contains("no verification guarantee"))
+    );
 }

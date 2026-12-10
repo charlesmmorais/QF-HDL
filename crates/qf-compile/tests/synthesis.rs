@@ -220,7 +220,7 @@ fn free_placement_is_optimal_against_the_bound() {
         "deploy Bell on TinyLine { require qubits <= 3; prefer minimize two_qubit_gates; }",
     ]);
     let m = &s.plan.as_ref().unwrap().candidate.metrics;
-    assert_eq!((m.two_qubit_gates, m.swaps, m.qubits), (1, 0, 2));
+    assert_eq!((m.two_qubit_gates, m.swaps, m.qubits), (1, Some(0), 2));
     assert!(matches!(s.quality, Quality::Optimal { value, .. } if value == 1.0));
 }
 

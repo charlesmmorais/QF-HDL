@@ -35,7 +35,12 @@ fabric Line5 {
     duration cx = 100ns;
     duration measure = 800ns;
     duration reset = 500ns;
+    error h = 0.001;
+    error x = 0.001;
+    error z = 0.001;
     error cx = 0.01;
+    error measure = 0.02;
+    error reset = 0.01;
 }
 
 // A star: one hub coupled to every other site, at the price of a slower CX.
@@ -52,7 +57,12 @@ fabric Star5 {
     duration cx = 150ns;
     duration measure = 800ns;
     duration reset = 500ns;
+    error h = 0.001;
+    error x = 0.001;
+    error z = 0.001;
     error cx = 0.015;
+    error measure = 0.02;
+    error reset = 0.01;
 }
 
 deploy Fan<5> on Line5 {
