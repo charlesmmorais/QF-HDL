@@ -24,15 +24,15 @@ qf-api = { version = "0.1.0", path = "crates/qf-api", default-features = false }
 qf-mcp = { version = "0.1.0", path = "crates/qf-mcp" }
 qf-lsp = { version = "0.1.0", path = "crates/qf-lsp" }
 num-complex = { version = "0.4", features = ["serde"] }
-rand = { version = "0.9", default-features = false }
-rand_chacha = { version = "0.9", default-features = false }
+rand = { version = "0.10", default-features = false }
+rand_chacha = { version = "0.10", default-features = false }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
-sha2 = "0.10"
+sha2 = "0.11"
 thiserror = "2"
 clap = { version = "4", features = ["derive"] }
-lsp-server = "0.7"
+lsp-server = "0.10"
 lsp-types = "0.97"
 proptest = "1"
 
