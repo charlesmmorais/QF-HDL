@@ -8,13 +8,22 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ### Added
 
+- **Calls to modules with a result and to generic modules** (manuscript revision 6, §8.2, §11). `let r = M(args);` binds the value a module returns, and `M<3>(q);` or `let r = M<N, 2>(q);` instantiates the callee's generic constants at the call site. Linear ownership extends across the call: an `in` argument is consumed (E1001 on reuse, including the caller's old name when the callee returns the same qubit), a returned qubit is owned by the caller and must be released (E1005, also when a call statement drops it), binding a call that returns nothing is E1014, and generic arity is checked (E1015). The EBNF gains `call_expr`; the Rust parser and the Appendix C recognizer agree on the new cases and on seeded mutations. Tutorial lesson 6 now calls a reusable `Teleport` module, and `examples/teleport-relay.qfhdl` chains two teleportations.
 - **Language and specification.** Manuscript revision 4 adds the fabric `error` production to the EBNF and an extended diagnostic catalog. It also makes several rules normative: the contract metrics and tie-break order, the QFC format (`qf.qfc.v1`), stable solution-quality labels, bit-vector comparison, and time as integer picoseconds.
-- **Manuscript revision 5** (Portuguese and English) answers an independent review of the whole text. It adds three precedents (Tezak et al.'s photonic QHDL, Twist, Qunity) and records open limits: the type system has no formal inference rules yet, `risk` ignores idle decoherence, exact verification stops at 20 qubits including references, the fabric grammar cannot express neutral-atom geometry, and modules with a result cannot be called (E1018). The grammar and program semantics are unchanged.
+- **Manuscript revision 5** (Portuguese and English) answers an independent review of the whole text. It adds three precedents (Tezak et al.'s photonic QHDL, Twist, Qunity) and records open limits: the type system has no formal inference rules yet, `risk` ignores idle decoherence, exact verification stops at 20 qubits including references, the fabric grammar cannot express neutral-atom geometry, and modules with a result cannot be called (E1018; lifted by revision 6). The grammar and program semantics are unchanged.
 - **Tutorial** (`docs/tutorial/`): eleven lessons in English and Portuguese, from the first qubit to architecture design. Every command is executed by `crates/qf-cli/tests/tutorial.rs`, which compares the printed output.
 - **English translation of the specification** (`QF-HDL-v0.1-Research-Manuscript.md`). The Portuguese manuscript remains normative, and a test keeps the grammar, programs and recognizer of both versions identical.
 - **Toolchain** (`qf-syntax` → `qf-api`): parser with recovery and spans; elaboration with linear ownership and effects; fabric model; Adaptive Synthesis Engine (direct, SWAP, bridge, clean transfer and coupler reconfiguration; exhaustive placement up to 5 040 per policy; lexicographic contracts); independent plan verifier (12 checks); simulator (statevector, density matrix, exact branch enumeration, seeded sampling); QFC sealing with RFC 8785 and SHA-256; OpenQASM 3/2 import and export with loss reports.
 - **Surfaces.** The `qf` CLI with versioned JSON output; an MCP server with 9 read-only tools; an LSP server with diagnostics, quick fixes, hover, completion and definition.
 - **QF Studio** (desktop, Tauri 2): editor with code lenses and quick fixes; Fabric, Strategies, Timeline, Circuit, State, Measurement and Evidence panels; Learn mode with 7 graded exercises; command palette; English and Brazilian Portuguese; light and dark themes; a browser preview build.
 - **Quality.** Differential conformance between the Rust parser and the specification's recognizer; golden Studio–engine contract fixtures; CI on Linux, Windows and macOS with an MSRV check, a `wasm32` check, `cargo-deny` and CodeQL.
+
+### Changed
+
+- **E1018 is narrowed** to classical parameters without a source of values (in a top-level module or a `unitary` block); calls to generic modules and to modules with a result no longer report it. The diagnostic catalog explains the new call rules under E1001, E1005 and E1015.
+
+### Fixed
+
+- **Elaboration no longer panics** when both branches of an `if` on a measurement result allocate qubits; qubits allocated inside a branch are checked by that branch's scope and excluded from the branch join (E1004).
 
 [Unreleased]: https://github.com/charlesmmorais/QF-HDL/commits/main

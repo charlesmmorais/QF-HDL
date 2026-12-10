@@ -65,7 +65,7 @@ $ qf explain E1005
 E1005 — qubit never released
 §6.2 (rev. 4)
 
-A qubit reaches the end of its scope alive without `discard` or `return`. Ancillas must be closed explicitly; dropping them silently could affect the joint state.
+A qubit reaches the end of its scope alive without `discard` or `return`. Ancillas must be closed explicitly; dropping them silently could affect the joint state. The same holds for a qubit returned by a call: bind it with `let` and release it, never drop it with a bare call statement.
 ```
 
 ## Um qubit usado depois de liberado

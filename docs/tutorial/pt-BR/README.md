@@ -23,7 +23,7 @@ Se a ferramenta mudar, o teste falha até o tutorial ser atualizado.
 | 3 | [Qubits não se copiam nem se perdem](03-propriedade-linear.md) | Propriedade linear, `discard` e como ler um diagnóstico. |
 | 4 | [Medição e realimentação](04-medicao-e-realimentacao.md) | Bits clássicos, vetores de bits e `if`. |
 | 5 | [Unitários, adjuntos e módulos genéricos](05-unitarios-e-genericos.md) | `unitary`, `adjoint`, `for` e parâmetros como `N`. |
-| 6 | [Teleporte](06-teleporte.md) | O protocolo completo e por que a correção de fase importa. |
+| 6 | [Teleporte](06-teleporte.md) | O protocolo completo como módulo reutilizável e por que a correção de fase importa. |
 | 7 | [Malhas: o hardware entra em cena](07-malhas.md) | `fabric`, `deploy`, roteamento e o oráculo exato. |
 | 8 | [Contratos de síntese](08-contratos.md) | `require`, `prefer`, reconfiguração e quando não existe plano. |
 | 9 | [Evidência e reprodutibilidade](09-evidencia.md) | O arquivo QFC, verificação de integridade e reprodução a partir da fonte. |

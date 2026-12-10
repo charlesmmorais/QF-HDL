@@ -141,7 +141,22 @@ pub struct VarDecl {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum LetValue {
     Measure(Operand),
+    /// `let r = M(args);` binds the result of a module call.
+    Call(CallExpr),
     Expr(Expr),
+}
+
+/// A call to a module or unitary: `adjoint U(q)`, `Ghz<3>(q)`, `Teleport(src)`.
+///
+/// Calls are expanded during elaboration. `generic_args` instantiates the
+/// generic constants of the callee, in declaration order.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CallExpr {
+    pub adjoint: bool,
+    pub callee: Ident,
+    pub generic_args: Vec<GenericArg>,
+    pub args: Vec<Operand>,
+    pub span: Span,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -159,11 +174,7 @@ pub enum StmtKind {
         params: Vec<Expr>,
         operands: Vec<Operand>,
     },
-    Call {
-        adjoint: bool,
-        callee: Ident,
-        args: Vec<Operand>,
-    },
+    Call(CallExpr),
     If {
         cond: Expr,
         then_block: Block,
@@ -433,11 +444,21 @@ impl FabricItem {
     }
 }
 
+/// A generic argument of a `deploy` or a call: an integer or a constant name.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum GenericArg {
     Int(IntLit),
     Name(Ident),
+}
+
+impl GenericArg {
+    pub fn span(&self) -> Span {
+        match self {
+            GenericArg::Int(i) => i.span,
+            GenericArg::Name(n) => n.span,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

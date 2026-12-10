@@ -1,0 +1,18 @@
+// Revision 6: binding call results and instantiating generics at the call site.
+qfhdl 0.1;
+module Relay(in qubit msg) -> qubit {
+    let hop = Teleport(msg);
+    let far = Teleport(hop);
+    return far;
+}
+module G<const N: uint>() -> bit[N] {
+    qubit q[N];
+    Spread<N, 2>(q);
+    adjoint Prepare(q[0]);
+    let m = Inner<N>(q);
+    let none = Nullary();
+    let lt = N < 3;
+    let gt = N > (2);
+    discard q;
+    return m;
+}
