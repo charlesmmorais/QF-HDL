@@ -23,7 +23,7 @@ decl        = module | unitary | fabric | deploy ;
 | `module` | A unit of computation, which may allocate, measure and return results. | [4](04-modules.md) |
 | `unitary` | A reusable unitary operation, invertible with `adjoint`. | [5](05-unitaries-and-adjoint.md) |
 | `fabric` | A hardware model: sites, connections, capabilities, durations and error rates. | [9](09-fabrics.md) |
-| `deploy` | The binding of a module to a fabric, with its Synthesis Contract. | in preparation |
+| `deploy` | The binding of a module to a fabric, with its Synthesis Contract. | [10](10-deployments-and-contracts.md) |
 
 **Namespaces.** Modules and unitary blocks share one namespace (they are the *callables* counted by `qf check`); fabrics have their own. A module and a fabric may therefore share a name, although that rarely helps the reader. Two callables, or two fabrics, with the same name are an error.
 

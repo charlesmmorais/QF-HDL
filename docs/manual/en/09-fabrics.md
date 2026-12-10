@@ -1,6 +1,6 @@
 # 9. Fabrics (`fabric`)
 
-[Contents](README.md) · Previous: [Linear ownership and effects](08-linear-ownership-and-effects.md) · Next: [OpenQASM](14-openqasm.md)
+[Contents](README.md) · Previous: [Linear ownership and effects](08-linear-ownership-and-effects.md) · Next: [Deployments and Synthesis Contracts](10-deployments-and-contracts.md)
 
 A fabric describes the target hardware as a graph G = (V, E): sites, fixed connections, switchable couplers, native capabilities and, optionally, durations and error probabilities. Fabrics execute nothing by themselves: they are the target of deployments.
 
@@ -35,7 +35,7 @@ names       = name , { "," , name } ;
 
 **Durations.** Times are converted to integer picoseconds. Durations feed the scheduling and the latency metric of deployments; a fabric without durations is still valid.
 
-**Error probabilities.** `error` declares a datum of the fabric, not a measured calibration. It does not change the ideal simulation (`qf run`). Its use by the Synthesis Contract metrics is described in the deployments chapter (in preparation).
+**Error probabilities.** `error` declares a datum of the fabric, not a measured calibration. It does not change the ideal simulation (`qf run`). It feeds the `risk` metric of the Synthesis Contract ([chapter 10](10-deployments-and-contracts.md#metrics)).
 
 **Use by deployments.** In a deployment, every operation of the module must have a realization on the fabric: it must be native or decomposed by the synthesizer into native capabilities; a two-qubit operation must, in addition, occur between connected sites, directly or through routing. Diagnostics E2001 and E2002 are issued at that stage.
 

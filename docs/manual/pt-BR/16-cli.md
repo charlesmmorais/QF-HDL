@@ -1,6 +1,6 @@
 # 16. Referência da linha de comando (`qf`)
 
-[Índice](README.md) · Anterior: [OpenQASM](14-openqasm.md) · Próximo: [Diagnósticos](17-diagnosticos.md)
+[Índice](README.md) · Anterior: [Limites da implementação](15-limites.md) · Próximo: [Diagnósticos](17-diagnosticos.md)
 
 `qf` é a ferramenta de linha de comando da QF-HDL. Cada subcomando lê arquivos, chama a API da implementação de referência e imprime texto para pessoas ou, com `--json`, um resultado JSON versionado para programas e agentes. Os textos de ajuda abaixo são a saída atual de `qf`: a suíte de testes os compara com a ferramenta a cada execução.
 
@@ -183,7 +183,7 @@ Options:
 
 ### `qf build`
 
-Sintetiza uma implantação, verifica o plano escolhido com o verificador independente e escreve a evidência QFC. Encerra com o código 1 se o veredito não for `verified`. A semântica das implantações, do verificador e da evidência é descrita nos capítulos em preparação.
+Sintetiza uma implantação, verifica o plano escolhido com o verificador independente e escreve a evidência QFC. Encerra com o código 1 se o veredito não for `verified`. A semântica é descrita nos capítulos [10](10-implantacoes-e-contratos.md) (implantações), [11](11-resultados-de-sintese.md) (resultados), [12](12-verificador.md) (verificador) e [13](13-evidencia-qfc.md) (evidência).
 
 ```console
 $ qf build --help

@@ -23,7 +23,7 @@ decl        = module | unitary | fabric | deploy ;
 | `module` | Um componente de computação, que pode alocar, medir e devolver resultados. | [4](04-modulos.md) |
 | `unitary` | Uma operação unitária reutilizável e invertível com `adjoint`. | [5](05-unitarios-e-adjunto.md) |
 | `fabric` | Um modelo de hardware: sítios, conexões, capacidades, durações e taxas de erro. | [9](09-malhas.md) |
-| `deploy` | A associação de um módulo a uma malha, com seu Contrato de Síntese. | em preparação |
+| `deploy` | A associação de um módulo a uma malha, com seu Contrato de Síntese. | [10](10-implantacoes-e-contratos.md) |
 
 **Espaços de nomes.** Módulos e blocos unitários compartilham um espaço de nomes (são os *callables* contados por `qf check`); malhas têm o seu. Um módulo e uma malha podem, portanto, ter o mesmo nome, embora isso raramente ajude a leitura. Dois callables ou duas malhas com o mesmo nome são um erro.
 

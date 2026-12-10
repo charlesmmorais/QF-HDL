@@ -1,6 +1,6 @@
 # 9. Malhas (`fabric`)
 
-[Índice](README.md) · Anterior: [Propriedade linear e efeitos](08-propriedade-linear-e-efeitos.md) · Próximo: [OpenQASM](14-openqasm.md)
+[Índice](README.md) · Anterior: [Propriedade linear e efeitos](08-propriedade-linear-e-efeitos.md) · Próximo: [Implantações e Contratos de Síntese](10-implantacoes-e-contratos.md)
 
 Uma malha descreve o hardware-alvo como um grafo G = (V, E): sítios, conexões fixas, acopladores comutáveis, capacidades nativas e, opcionalmente, durações e probabilidades de erro. Malhas não executam nada por si: são o alvo de implantações.
 
@@ -35,7 +35,7 @@ names       = name , { "," , name } ;
 
 **Durações.** Os tempos são convertidos para picossegundos inteiros. As durações alimentam o escalonamento e a métrica de latência das implantações; uma malha sem durações ainda é válida.
 
-**Probabilidades de erro.** `error` declara um dado da malha, não uma calibração medida. Não altera a simulação ideal (`qf run`). Seu uso pelas métricas do Contrato de Síntese é descrito no capítulo de implantações (em preparação).
+**Probabilidades de erro.** `error` declara um dado da malha, não uma calibração medida. Não altera a simulação ideal (`qf run`). Alimenta a métrica `risk` do Contrato de Síntese ([capítulo 10](10-implantacoes-e-contratos.md#métricas)).
 
 **Uso pelas implantações.** Numa implantação, toda operação do módulo precisa ter realização na malha: ser nativa ou decomposta pelo sintetizador em capacidades nativas; uma operação de dois qubits precisa, além disso, ocorrer entre sítios conectados, diretamente ou por roteamento. Os diagnósticos E2001 e E2002 são emitidos nessa etapa.
 

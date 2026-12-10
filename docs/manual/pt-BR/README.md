@@ -26,17 +26,17 @@ Em caso de divergência, o manuscrito é normativo; uma divergência é um defei
 8. [Propriedade linear e efeitos](08-propriedade-linear-e-efeitos.md)
 9. [Malhas (`fabric`)](09-malhas.md)
 
-**Síntese e evidência** (em preparação)
+**Síntese e evidência**
 
-10. Implantações e Contratos de Síntese
-11. Resultados de síntese e rótulos de qualidade
-12. Verificador independente e vereditos
-13. Evidência QFC: `qf build`, `qf verify` e reprodução
+10. [Implantações e Contratos de Síntese](10-implantacoes-e-contratos.md)
+11. [Resultados de síntese e rótulos de qualidade](11-resultados-de-sintese.md)
+12. [Verificador independente e vereditos](12-verificador.md)
+13. [Evidência QFC: `qf build`, `qf verify` e reprodução](13-evidencia-qfc.md)
 
 **Interoperabilidade e ferramentas**
 
 14. [Importação e exportação OpenQASM](14-openqasm.md)
-15. Limites da implementação (em preparação)
+15. [Limites da implementação](15-limites.md)
 16. [Referência da linha de comando](16-cli.md)
 
 **Apêndices**

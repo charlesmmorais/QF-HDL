@@ -26,17 +26,17 @@ In case of disagreement the manuscript is normative; a disagreement is a defect 
 8. [Linear ownership and effects](08-linear-ownership-and-effects.md)
 9. [Fabrics (`fabric`)](09-fabrics.md)
 
-**Synthesis and evidence** (in preparation)
+**Synthesis and evidence**
 
-10. Deployments and Synthesis Contracts
-11. Synthesis results and quality labels
-12. The independent verifier and its verdicts
-13. QFC evidence: `qf build`, `qf verify` and reproduction
+10. [Deployments and Synthesis Contracts](10-deployments-and-contracts.md)
+11. [Synthesis results and quality labels](11-synthesis-results.md)
+12. [Independent verifier and verdicts](12-verifier.md)
+13. [QFC evidence: `qf build`, `qf verify` and reproduction](13-qfc-evidence.md)
 
 **Interoperability and tools**
 
 14. [OpenQASM import and export](14-openqasm.md)
-15. Implementation limits (in preparation)
+15. [Implementation limits](15-limits.md)
 16. [Command-line reference](16-cli.md)
 
 **Appendices**

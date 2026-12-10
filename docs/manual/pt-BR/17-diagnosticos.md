@@ -108,7 +108,7 @@ Origem no manuscrito: §11 (rev. 4). Veja: [capítulo 3](03-tipos-e-expressoes.m
 
 Tamanhos, índices, limites de laço, argumentos genéricos e parâmetros de portas precisam ser elaborados estaticamente como constantes. Também cobre divisão por zero, transbordamento e vetores acima do limite de elaboração.
 
-Origem no manuscrito: §11 (rev. 4). Veja: [capítulo 3](03-tipos-e-expressoes.md), [capítulo 7](07-medicao-e-controle.md).
+Origem no manuscrito: §11 (rev. 4). Veja: [capítulo 3](03-tipos-e-expressoes.md), [capítulo 7](07-medicao-e-controle.md), [capítulo 15](15-limites.md).
 
 ### E1011 — invalid `return`
 
@@ -132,7 +132,7 @@ Origem no manuscrito: §11 (rev. 4). Veja: [capítulo 2](02-arquivos-e-versao.md
 
 Uma expressão ou operando tem tipo incompatível com seu uso.
 
-Origem no manuscrito: §11 (rev. 4). Veja: [capítulo 3](03-tipos-e-expressoes.md).
+Origem no manuscrito: §11 (rev. 4). Veja: [capítulo 3](03-tipos-e-expressoes.md), [capítulo 10](10-implantacoes-e-contratos.md).
 
 ### E1015 — wrong number of operands or parameters
 
@@ -164,13 +164,19 @@ Um bloco `unitary` admite somente o efeito U: nada de alocação, medição, des
 
 Origem no manuscrito: §6.2. Veja: [capítulo 5](05-unitarios-e-adjunto.md), [capítulo 8](08-propriedade-linear-e-efeitos.md).
 
+### E1020 — elaboration limit exceeded
+
+A elaboração desenrola laços `for` e expande chamadas; ela para depois de 1 048 576 passos (instruções, iterações de laço e operações emitidas), para que uma fonte curta não esgote tempo ou memória no verificador, no servidor de linguagem ou no servidor MCP. Reduza os intervalos dos laços ou o tamanho dos registros, ou divida o cálculo.
+
+Origem no manuscrito: §11 (rev. 7). Veja: [capítulo 15](15-limites.md), [capítulo 7](07-medicao-e-controle.md).
+
 ## Malhas (E2xxx, W2xxx)
 
 ### E2001 — interaction without viable realization
 
 A malha não oferece realização para esta operação: porta não nativa e não decomponível, ou sítios sem conexão.
 
-Origem no manuscrito: §6.2. Veja: [capítulo 9](09-malhas.md).
+Origem no manuscrito: §6.2. Veja: [capítulo 9](09-malhas.md), [capítulo 10](10-implantacoes-e-contratos.md), [capítulo 11](11-resultados-de-sintese.md).
 
 ### E2002 — coupler does not exist
 
@@ -184,7 +190,7 @@ Origem no manuscrito: §6.2. Veja: [capítulo 9](09-malhas.md).
 
 Índices de sítio fora do intervalo, laços, arestas repetidas, número de sítios não positivo ou valores inválidos de duração ou erro.
 
-Origem no manuscrito: §7.1 (rev. 4). Veja: [capítulo 9](09-malhas.md).
+Origem no manuscrito: §7.1 (rev. 4). Veja: [capítulo 9](09-malhas.md), [capítulo 15](15-limites.md).
 
 ### W2004 — duplicate capability
 
@@ -228,37 +234,37 @@ Origem no manuscrito: §6.2.
 
 O plano candidato viola comprovadamente uma restrição `require` do Contrato de Síntese.
 
-Origem no manuscrito: §6.2. Veja: capítulo de implantações (em preparação).
+Origem no manuscrito: §6.2. Veja: [capítulo 10](10-implantacoes-e-contratos.md), [capítulo 11](11-resultados-de-sintese.md).
 
 ### W4002 — hard constraint not verifiable
 
 Uma restrição `require` não pode ser verificada (dados ausentes ou prova pendente). O resultado é inconclusivo e não é aceito como plano verificado.
 
-Origem no manuscrito: §6.2. Veja: capítulo de implantações (em preparação).
+Origem no manuscrito: §6.2. Veja: [capítulo 10](10-implantacoes-e-contratos.md), [capítulo 11](11-resultados-de-sintese.md), [capítulo 12](12-verificador.md).
 
 ### E4003 — invalid placement
 
 `place` nomeia um rótulo de porta desconhecido, um índice inválido, um sítio fora da malha, ou dois rótulos no mesmo sítio.
 
-Origem no manuscrito: §6.2. Veja: capítulo de implantações (em preparação).
+Origem no manuscrito: §6.2. Veja: [capítulo 10](10-implantacoes-e-contratos.md).
 
 ### E4004 — unknown contract metric
 
 `require` ou `prefer` referem-se a uma métrica que o compilador não define.
 
-Origem no manuscrito: §7.2 (rev. 4). Veja: capítulo de implantações (em preparação).
+Origem no manuscrito: §7.2 (rev. 4). Veja: [capítulo 10](10-implantacoes-e-contratos.md).
 
 ### E4005 — deploy target not found
 
 `deploy` nomeia um módulo ou uma malha não declarados, ou os argumentos genéricos não coincidem.
 
-Origem no manuscrito: §7.2 (rev. 4). Veja: capítulo de implantações (em preparação).
+Origem no manuscrito: §7.2 (rev. 4). Veja: [capítulo 10](10-implantacoes-e-contratos.md).
 
 ### E4006 — no plan found
 
 Nenhum candidato do espaço de busca explorado satisfaz as restrições obrigatórias. Uma busca heurística não prova inviabilidade; a mensagem diz o que foi explorado.
 
-Origem no manuscrito: §7.2 (rev. 4). Veja: capítulo de implantações (em preparação).
+Origem no manuscrito: §7.2 (rev. 4). Veja: [capítulo 10](10-implantacoes-e-contratos.md), [capítulo 11](11-resultados-de-sintese.md).
 
 ## Especificação
 

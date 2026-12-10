@@ -108,7 +108,7 @@ Origin in the manuscript: §11 (rev. 4). See: [chapter 3](03-types-and-expressio
 
 Sizes, indices, loop bounds and gate parameters must be elaborated statically to constants.
 
-Origin in the manuscript: §11 (rev. 4). See: [chapter 3](03-types-and-expressions.md), [chapter 7](07-measurement-and-control.md).
+Origin in the manuscript: §11 (rev. 4). See: [chapter 3](03-types-and-expressions.md), [chapter 7](07-measurement-and-control.md), [chapter 15](15-limits.md).
 
 ### E1011 — invalid `return`
 
@@ -132,7 +132,7 @@ Origin in the manuscript: §11 (rev. 4). See: [chapter 2](02-files-and-version.m
 
 An expression or operand has a type incompatible with its use.
 
-Origin in the manuscript: §11 (rev. 4). See: [chapter 3](03-types-and-expressions.md).
+Origin in the manuscript: §11 (rev. 4). See: [chapter 3](03-types-and-expressions.md), [chapter 10](10-deployments-and-contracts.md).
 
 ### E1015 — wrong number of operands or parameters
 
@@ -164,13 +164,19 @@ A `unitary` block admits only effect U: no allocation, measurement, discard/rese
 
 Origin in the manuscript: §6.2. See: [chapter 5](05-unitaries-and-adjoint.md), [chapter 8](08-linear-ownership-and-effects.md).
 
+### E1020 — elaboration limit exceeded
+
+Elaboration unrolls `for` loops and inlines calls; it stops after 1048576 steps (statements, loop iterations and operations emitted), so that a short source cannot exhaust time or memory in the checker, the language server or the MCP server. Reduce loop ranges or register sizes, or split the computation.
+
+Origin in the manuscript: §11 (rev. 7). See: [chapter 15](15-limits.md), [chapter 7](07-measurement-and-control.md).
+
 ## Fabrics (E2xxx, W2xxx)
 
 ### E2001 — interaction without viable realization
 
 The fabric offers no realization for this operation (gate not native and not decomposable, or sites not connected).
 
-Origin in the manuscript: §6.2. See: [chapter 9](09-fabrics.md).
+Origin in the manuscript: §6.2. See: [chapter 9](09-fabrics.md), [chapter 10](10-deployments-and-contracts.md), [chapter 11](11-synthesis-results.md).
 
 ### E2002 — coupler does not exist
 
@@ -184,7 +190,7 @@ Origin in the manuscript: §6.2. See: [chapter 9](09-fabrics.md).
 
 Site indices out of range, self-loops, duplicate edges, non-positive site count, or invalid duration/error values.
 
-Origin in the manuscript: §7.1 (rev. 4). See: [chapter 9](09-fabrics.md).
+Origin in the manuscript: §7.1 (rev. 4). See: [chapter 9](09-fabrics.md), [chapter 15](15-limits.md).
 
 ### W2004 — duplicate capability
 
@@ -228,37 +234,37 @@ Origin in the manuscript: §6.2.
 
 The candidate plan provably violates a `require` constraint of the Synthesis Contract.
 
-Origin in the manuscript: §6.2. See: deployments chapter (in preparation).
+Origin in the manuscript: §6.2. See: [chapter 10](10-deployments-and-contracts.md), [chapter 11](11-synthesis-results.md).
 
 ### W4002 — hard constraint not verifiable
 
 A `require` constraint cannot be checked (missing data or pending proof). The result is inconclusive and is not accepted as a verified plan.
 
-Origin in the manuscript: §6.2. See: deployments chapter (in preparation).
+Origin in the manuscript: §6.2. See: [chapter 10](10-deployments-and-contracts.md), [chapter 11](11-synthesis-results.md), [chapter 12](12-verifier.md).
 
 ### E4003 — invalid placement
 
 `place` names an unknown port label, an invalid index, a site outside the fabric, or two labels on the same site.
 
-Origin in the manuscript: §6.2. See: deployments chapter (in preparation).
+Origin in the manuscript: §6.2. See: [chapter 10](10-deployments-and-contracts.md).
 
 ### E4004 — unknown contract metric
 
 `require`/`prefer` refer to a metric the compiler does not define.
 
-Origin in the manuscript: §7.2 (rev. 4). See: deployments chapter (in preparation).
+Origin in the manuscript: §7.2 (rev. 4). See: [chapter 10](10-deployments-and-contracts.md).
 
 ### E4005 — deploy target not found
 
 `deploy` names a module or fabric that is not declared, or generic arguments do not match.
 
-Origin in the manuscript: §7.2 (rev. 4). See: deployments chapter (in preparation).
+Origin in the manuscript: §7.2 (rev. 4). See: [chapter 10](10-deployments-and-contracts.md).
 
 ### E4006 — no plan found
 
 No candidate in the explored search space satisfies the hard constraints. A heuristic search does not prove infeasibility; the message states what was explored.
 
-Origin in the manuscript: §7.2 (rev. 4). See: deployments chapter (in preparation).
+Origin in the manuscript: §7.2 (rev. 4). See: [chapter 10](10-deployments-and-contracts.md), [chapter 11](11-synthesis-results.md).
 
 ## Specification
 

@@ -1,6 +1,6 @@
 # 14. Importação e exportação OpenQASM
 
-[Índice](README.md) · Anterior: [Malhas](09-malhas.md) · Próximo: [CLI](16-cli.md)
+[Índice](README.md) · Anterior: [Evidência QFC](13-evidencia-qfc.md) · Próximo: [Limites da implementação](15-limites.md)
 
 `qf import` traduz programas OpenQASM 3.0 ou 2.0 para a QF-HDL; `qf export` traduz um módulo QF-HDL para OpenQASM 3.0. A tradução nunca falha em silêncio: o que não tem equivalente é registrado num relatório ou rejeitado com a linha e uma sugestão.
 
@@ -43,7 +43,19 @@ Uma construção que não pode ser traduzida fielmente encerra o comando com um 
 | alocação em \|0⟩ | declaração `qubit[n] q;` | `info`: o OpenQASM 3 deixa o estado inicial à implementação; `--reset` emite `reset q;` e o torna explícito. |
 | parâmetro `qubit` do módulo | qubit do programa | `loss`: no OpenQASM, a entrada fornecida pelo chamador passa a começar no estado inicial da implementação. |
 
-A exportação física, de um plano sintetizado sobre os sítios de uma malha (`--deploy`, `--physical`), é descrita no capítulo de implantações (em preparação).
+## Exportação física
+
+`qf export arquivo.qfhdl --deploy M@F` (ou `--physical`, quando o arquivo tem uma só implantação) sintetiza a implantação, como `qf build`, e exporta o plano escolhido em vez do módulo: o registro `q` tem um elemento por sítio da malha, e os comentários do início relacionam cada índice ao sítio e ao rótulo `@port`. As portas são as nativas do plano, com o roteamento já inserido. Nenhum arquivo QFC é escrito.
+
+A exportação depende do veredito do verificador independente ([capítulo 12](12-verificador.md)):
+
+| Veredito | Exportação |
+|---|---|
+| `verified` | Exportado, com o comentário `// Physical plan verified by the independent verifier (qf-verify).` |
+| `inconclusive` | Exportado, com o comentário `// Physical plan NOT VERIFIED: …`, que lista as verificações não decididas, e uma entrada `loss` no relatório. |
+| `failed` | Recusado: o comando termina com erro e código de saída 1, citando as verificações que falharam. Um plano refutado não é exportado. |
+
+Se a síntese não encontra plano, a exportação termina com ``error: `M@F` has no plan to export`` e código de saída 2; os diagnósticos que explicam o motivo são mostrados por `qf build` ([capítulo 11](11-resultados-de-sintese.md)).
 
 ## Diagnósticos
 
@@ -142,11 +154,103 @@ loss: `data` is provided by the caller in QF-HDL; in OpenQASM it is the program 
 info: `discard` has no OpenQASM statement; the qubit is left idle and never read again
 ```
 
+Exportação física de uma implantação verificada:
+
+<!-- file: physical.qfhdl -->
+```qfhdl
+qfhdl 0.1;
+
+module Bell() -> bit[2] {
+    qubit a @port(ctrl), b @port(target);
+    h a;
+    cx a, b;
+    let result = measure [a, b];
+    discard a;
+    discard b;
+    return result;
+}
+
+fabric Line {
+    sites 3;
+    connect 0 <-> 1;
+    connect 1 <-> 2;
+    native { h, x, z, cx, swap, measure, reset };
+    duration h = 50ns;
+    duration cx = 100ns;
+    duration swap = 300ns;
+    duration measure = 800ns;
+    error h = 0.001;
+    error cx = 0.01;
+    error measure = 0.02;
+}
+
+deploy Bell on Line {
+    place ctrl at 0;
+    place target at 2;
+    require qubits <= 3;
+    require risk <= 0.1;
+    prefer minimize latency;
+}
+```
+
+```console
+$ qf export physical.qfhdl --physical
+OPENQASM 3.0;
+include "stdgates.inc";
+// Translation by qf-hdl [..] from `Bell`.
+// Physical plan verified by the independent verifier (qf-verify).
+// q[0] = s0 (@port ctrl)
+// q[1] = s1
+// q[2] = s2 (@port target)
+qubit[3] q;
+bit[2] c; // c[0] = result[0], c[1] = result[1]
+h q[0];
+cx q[0], q[1];
+cx q[1], q[0];
+cx q[1], q[2];
+c[0] = measure q[1];
+c[1] = measure q[2];
+// discard q[1]
+// discard q[2]
+info: QF-HDL allocates qubits in |0⟩; OpenQASM 3 leaves the initial state to the implementation (`qf export --reset`, or `reset_allocated` in the API, makes it explicit)
+info: `discard` has no OpenQASM statement; the qubit is left idle and never read again
+```
+
+Com `require swaps <= 1`, que o verificador não decide ([capítulo 12](12-verificador.md)), o plano é exportado marcado como não verificado:
+
+<!-- edit: physical.qfhdl | require risk <= 0.1; | require swaps <= 1; -->
+
+```console
+$ qf export physical.qfhdl --deploy Bell@Line
+OPENQASM 3.0;
+include "stdgates.inc";
+// Translation by qf-hdl [..] from `Bell`.
+// Physical plan NOT VERIFIED: the independent verifier could not decide require swaps <= 1.
+// q[0] = s0 (@port ctrl)
+// q[1] = s1
+// q[2] = s2 (@port target)
+qubit[3] q;
+bit[2] c; // c[0] = result[0], c[1] = result[1]
+h q[0];
+cx q[0], q[1];
+cx q[1], q[0];
+cx q[1], q[2];
+c[0] = measure q[1];
+c[1] = measure q[2];
+// discard q[1]
+// discard q[2]
+info: QF-HDL allocates qubits in |0⟩; OpenQASM 3 leaves the initial state to the implementation (`qf export --reset`, or `reset_allocated` in the API, makes it explicit)
+info: `discard` has no OpenQASM statement; the qubit is left idle and never read again
+loss: the physical plan is NOT VERIFIED: the independent verifier could not decide require swaps <= 1; it carries no verification guarantee
+```
+
 ## Veja também
 
 - [CLI](16-cli.md#qf-import) para todas as opções e as saídas JSON.
+- [Capítulo 10](10-implantacoes-e-contratos.md) para as implantações exportadas fisicamente.
 
 ## Especificação
 
 - Manuscrito, [§2.4 OpenQASM 3](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#24-openqasm-3--cross-et-al-2022-r04).
+- Manuscrito, [§7.4 Adaptive Synthesis Engine e análise ciente de estado](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#74-adaptive-synthesis-engine-e-análise-ciente-de-estado): revisão 7 (c), exportação do plano físico.
 - Manuscrito, [§12.2 Backends e eficiência real](../../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md#122-backends-e-eficiência-real).

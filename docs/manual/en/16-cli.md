@@ -1,6 +1,6 @@
 # 16. Command-line reference (`qf`)
 
-[Contents](README.md) · Previous: [OpenQASM](14-openqasm.md) · Next: [Diagnostics](17-diagnostics.md)
+[Contents](README.md) · Previous: [Implementation limits](15-limits.md) · Next: [Diagnostics](17-diagnostics.md)
 
 `qf` is the QF-HDL command-line tool. Each subcommand reads files, calls the API of the reference implementation and prints text for people or, with `--json`, a versioned JSON result for programs and agents. The help texts below are the current output of `qf`: the test suite compares them with the tool on every run.
 
@@ -183,7 +183,7 @@ Options:
 
 ### `qf build`
 
-Synthesizes a deployment, checks the chosen plan with the independent verifier and writes the QFC evidence. Ends with exit code 1 if the verdict is not `verified`. The semantics of deployments, of the verifier and of the evidence are described in the chapters in preparation.
+Synthesizes a deployment, checks the chosen plan with the independent verifier and writes the QFC evidence. Ends with exit code 1 if the verdict is not `verified`. The semantics are described in chapters [10](10-deployments-and-contracts.md) (deployments), [11](11-synthesis-results.md) (results), [12](12-verifier.md) (verifier) and [13](13-qfc-evidence.md) (evidence).
 
 ```console
 $ qf build --help
