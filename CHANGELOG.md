@@ -6,6 +6,10 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
+First release. The language specification v0.1 is frozen at manuscript revision 6: later language changes go to v0.2, and v0.1 receives only corrections of factual errors.
+
 ### Added
 
 - **Calls to modules with a result and to generic modules** (manuscript revision 6, §8.2, §11). `let r = M(args);` binds the value a module returns, and `M<3>(q);` or `let r = M<N, 2>(q);` instantiates the callee's generic constants at the call site. Linear ownership extends across the call: an `in` argument is consumed (E1001 on reuse, including the caller's old name when the callee returns the same qubit), a returned qubit is owned by the caller and must be released (E1005, also when a call statement drops it), binding a call that returns nothing is E1014, and generic arity is checked (E1015). The EBNF gains `call_expr`; the Rust parser and the Appendix C recognizer agree on the new cases and on seeded mutations. Tutorial lesson 6 now calls a reusable `Teleport` module, and `examples/teleport-relay.qfhdl` chains two teleportations.
@@ -27,4 +31,5 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 - **`qf check` resolves deployment targets.** A `deploy` naming an undeclared module or fabric, a `unitary`, or the wrong number of generic arguments now fails `check` with E4005, as `qf build` already did. Before, `check`, the LSP and the Studio editor accepted such a file without any diagnostic.
 - **Elaboration no longer panics** when both branches of an `if` on a measurement result allocate qubits; qubits allocated inside a branch are checked by that branch's scope and excluded from the branch join (E1004).
 
-[Unreleased]: https://github.com/charlesmmorais/QF-HDL/commits/main
+[Unreleased]: https://github.com/charlesmmorais/QF-HDL/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/charlesmmorais/QF-HDL/releases/tag/v0.1.0
