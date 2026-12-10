@@ -1,11 +1,15 @@
 import { CircleAlert, Info, Lightbulb, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import type { Diagnostic } from "../engine/schemas";
 import { useStudio } from "../state/store";
+
+/** Stable fallback: a selector must not return a fresh `[]` on every read. */
+const NO_DIAGNOSTICS: readonly Diagnostic[] = [];
 
 export function Problems() {
   const { t } = useTranslation();
-  const diagnostics = useStudio((s) => s.analysis?.check.diagnostics ?? []);
+  const diagnostics = useStudio((s) => s.analysis?.check.diagnostics ?? NO_DIAGNOSTICS);
   const reveal = useStudio((s) => s.reveal);
   const explain = useStudio((s) => s.explain);
 
