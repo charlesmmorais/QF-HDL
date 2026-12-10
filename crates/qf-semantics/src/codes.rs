@@ -36,7 +36,7 @@ catalog! {
     "E0005", "§11 (rev. 4)", "version declaration",
         "Complete files begin with exactly one `qfhdl 0.1;` declaration.";
     "E1001", "§6.2", "incompatible uses of a linear qubit reference",
-        "A qubit was used after its capability ended (discard, transfer with `in`, or return), or consumed twice. Qubit references are linear: they cannot be duplicated or used after transfer.";
+        "A qubit was used after its capability ended (discard, transfer with `in`, or return), or consumed twice. Qubit references are linear: they cannot be duplicated or used after transfer. After `let r = M(q);` with `in` parameter, `q` is consumed even when `M` returns that same qubit: only `r` names it.";
     "E1002", "§6.2", "aliased operands",
         "The same qubit appears more than once in one operation, e.g. `cx q, q`. Control and target must be distinct.";
     "E1003", "§6.2", "adjoint of a non-unitary operation",
@@ -44,7 +44,7 @@ catalog! {
     "E1004", "§6.2", "branches leave different resources",
         "Mutually exclusive branches must end with compatible ownership: a qubit discarded in one branch must also end in the other.";
     "E1005", "§6.2 (rev. 4)", "qubit never released",
-        "A qubit reaches the end of its scope alive without `discard` or `return`. Ancillas must be closed explicitly; dropping them silently could affect the joint state.";
+        "A qubit reaches the end of its scope alive without `discard` or `return`. Ancillas must be closed explicitly; dropping them silently could affect the joint state. The same holds for a qubit returned by a call: bind it with `let` and release it, never drop it with a bare call statement.";
     "E1006", "§5.5 (rev. 4)", "overlapping resources in `parallel`",
         "Statements inside `parallel { … }` must act on pairwise distinct qubits.";
     "E1007", "§11 (rev. 4)", "recursive call",
@@ -64,13 +64,13 @@ catalog! {
     "E1014", "§11 (rev. 4)", "type mismatch",
         "An expression or operand has a type incompatible with its use.";
     "E1015", "§11 (rev. 4)", "wrong number of operands or parameters",
-        "Gate and call arity is checked semantically, not by the grammar.";
+        "Gate and call arity is checked semantically, not by the grammar, including the generic arguments of a call: a generic module is instantiated explicitly, `Ghz<3>(q)`.";
     "E1016", "§11 (rev. 4)", "unsupported language version",
         "The core language version is 0.1.";
     "E1017", "§7.2 (rev. 4)", "duplicate port label",
         "Port labels exported with `@port(label)` must be unique per module.";
-    "E1018", "§11 (rev. 4)", "unsupported call",
-        "Calls to generic modules or to modules with a result value are not part of the core (no instantiation or binding syntax for calls).";
+    "E1018", "§11 (rev. 4, narrowed in rev. 5)", "classical parameter outside the core",
+        "A classical (`bit`, `uint` or `bool`) parameter has no source of values: a top-level module has no caller to supply it (use a generic `const` parameter instead), and `unitary` blocks take only qubits (user-defined parameterized gates are outside the core). Since revision 5, calls to generic modules and to modules with a result are part of the core: `Ghz<3>(q);` and `let r = Teleport(q);`.";
     "E1019", "§6.2", "effect not allowed in `unitary`",
         "A `unitary` block admits only effect U: no allocation, measurement, discard/reset, classical control, communication, reconfiguration or observation.";
     "E2001", "§6.2", "interaction without viable realization",

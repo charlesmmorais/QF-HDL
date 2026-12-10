@@ -59,23 +59,27 @@ fn manuscript_core_fragments_parse() {
         );
         core += 1;
     }
-    // Appendix C reports: 10 core fragments, 3 experimental extensions excluded.
-    assert_eq!((core, experimental), (10, 3));
+    // Appendix C reports: 11 core fragments, 3 experimental extensions excluded.
+    assert_eq!((core, experimental), (11, 3));
 }
 
-const GOOD: [&str; 3] = [
+const GOOD: [&str; 4] = [
     "qfhdl 0.1; module M<const N:uint,const K:uint>() {qubit q[N] @port(data); rz(-pi/4) q[0]; if true && !false || 1!=2 {x q[0];}}",
     "qfhdl 0.1; deploy GHZ<5> on F {place data[2] at 5; require latency <= 2us;}",
     "qfhdl 0.1; module M() {qubit q[3]; for i in 1..3 {h q[i];}}",
+    "qfhdl 0.1; module M() {qubit q; let r = Teleport(q); let m = GHZ<3>(); Spread<N, 2>(r); let c = n < 3;}",
 ];
 
-const BAD: [&str; 6] = [
+const BAD: [&str; 9] = [
     "qfhdl 0.1; module M(){qubit q; return measure q;}",
     "qfhdl 0.1; module M(){qubit q; h q}",
     "qfhdl 0.1; deploy M on F {place data[] at 1;}",
     "qfhdl 0.1; module M(){qubit measure;}",
     "qfhdl 0.1; module M(){if 1 && {}}",
     "qfhdl 0.1; module M(){qubit q; h q; } junk",
+    "qfhdl 0.1; fabric F { error cx = 1us; }",
+    "qfhdl 0.1; module M(){let r = adjoint U(q);}",
+    "qfhdl 0.1; module M(){G<>(q);}",
 ];
 
 #[test]

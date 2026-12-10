@@ -61,6 +61,10 @@ The shot counts are sampled with a fixed seed: rerunning gives the same counts, 
 
 `qf circuit FILE` prints the elaborated circuit: loops unrolled, calls inlined, classical feedback kept as `if`.
 
+Modules compose. A module that declares a result is called with `let`, and a generic module is instantiated at the call site: `let far = Teleport(msg);`, `Spread<3>(q);`.
+An `in` argument is consumed by the call, and the returned qubit belongs to the caller, which must release it.
+`examples/teleport-relay.qfhdl` chains two teleportations; run it with `qf run examples/teleport-relay.qfhdl --module Relay`.
+
 ## 4. Describe the hardware and the contract
 
 A `fabric` declares what the target offers. A `deploy` block states what you need:

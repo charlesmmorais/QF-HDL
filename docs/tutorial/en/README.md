@@ -23,7 +23,7 @@ If the tool changes, the test fails until the tutorial is updated.
 | 3 | [Qubits are neither copied nor lost](03-linear-ownership.md) | Linear ownership, `discard` and how to read a diagnostic. |
 | 4 | [Measurement and feedback](04-measurement-and-feedback.md) | Classical bits, bit vectors and `if`. |
 | 5 | [Unitaries, adjoints and generic modules](05-unitaries-and-generics.md) | `unitary`, `adjoint`, `for` and parameters such as `N`. |
-| 6 | [Teleportation](06-teleportation.md) | The full protocol and why the phase correction matters. |
+| 6 | [Teleportation](06-teleportation.md) | The full protocol as a reusable module, and why the phase correction matters. |
 | 7 | [Fabrics: hardware enters the picture](07-fabrics.md) | `fabric`, `deploy`, routing and the exact oracle. |
 | 8 | [Synthesis contracts](08-contracts.md) | `require`, `prefer`, reconfiguration and what happens when no plan exists. |
 | 9 | [Evidence and reproducibility](09-evidence.md) | The QFC file, integrity checks and reproduction from source. |

@@ -149,6 +149,43 @@ fn run_is_reproducible_by_seed() {
     assert_eq!(a["exact"]["outcomes"].as_array().unwrap().len(), 2);
 }
 
+/// `examples/teleport-relay.qfhdl` binds the qubit returned by a module call
+/// (revision 5); two teleportation hops preserve ry(0.7)|0⟩ exactly.
+#[test]
+fn module_results_are_bound_end_to_end() {
+    let d = workdir("relay");
+    let example =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/teleport-relay.qfhdl");
+    std::fs::copy(example, d.join("relay.qfhdl")).unwrap();
+    let c = qf(&d, &["check", "relay.qfhdl"]);
+    assert_eq!(code(&c), 0, "{}", stderr(&c));
+    let r = json(&qf(
+        &d,
+        &["run", "relay.qfhdl", "--module", "Relay", "--json"],
+    ));
+    let p1 = r["exact"]["outcomes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|o| o[0] == "1")
+        .and_then(|o| o[1].as_f64())
+        .unwrap_or_else(|| panic!("no exact outcome `1`: {r}"));
+    assert!((p1 - 0.35f64.sin().powi(2)).abs() < 1e-12, "{p1}");
+
+    // Using the consumed argument again is rejected.
+    let src = std::fs::read_to_string(d.join("relay.qfhdl"))
+        .unwrap()
+        .replace(
+            "    let far = Teleport(hop);",
+            "    let far = Teleport(hop);
+    h hop;",
+        );
+    std::fs::write(d.join("reuse.qfhdl"), src).unwrap();
+    let bad = qf(&d, &["check", "reuse.qfhdl"]);
+    assert_eq!(code(&bad), 1);
+    assert!(stderr(&bad).contains("E1001"), "{}", stderr(&bad));
+}
+
 #[test]
 fn openqasm_round_trip_through_the_cli() {
     let d = workdir("qasm");

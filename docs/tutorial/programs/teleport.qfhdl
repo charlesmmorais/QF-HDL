@@ -1,9 +1,8 @@
-// Lesson 6: teleport the state ry(0.7)|0> from `src` to `b`, then measure `b`.
+// Lesson 6: a reusable teleportation module, called from `Main` with the state ry(0.7)|0>.
 qfhdl 0.1;
 
-module Teleport() -> bit {
-    qubit src, a, b;
-    ry(0.7) src;
+module Teleport(in qubit src) -> qubit {
+    qubit a, b;
     h a;
     cx a, b;
     cx src, a;
@@ -12,9 +11,16 @@ module Teleport() -> bit {
     let mx = measure a;
     if mx == 1 { x b; }
     if mz == 1 { z b; }
-    let result = measure b;
     discard src;
     discard a;
-    discard b;
+    return b;
+}
+
+module Main() -> bit {
+    qubit msg;
+    ry(0.7) msg;
+    let far = Teleport(msg);
+    let result = measure far;
+    discard far;
     return result;
 }

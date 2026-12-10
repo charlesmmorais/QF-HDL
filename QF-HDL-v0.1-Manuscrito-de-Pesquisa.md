@@ -2,8 +2,8 @@
 ## Uma linguagem de descrição de arquiteturas quânticas reconfiguráveis
 ### Fundamentos, estado da arte, projeto de linguagem e compilação orientada por intenção
 
-**Projeto Q-Fabric — Manuscrito técnico de pesquisa, versão 0.1 — revisão editorial e técnica 4**  
-**Data e revisão:** 9 de dezembro de 2026 — revisão 4 da especificação em elaboração v0.1. Compatível com os exemplos da revisão 3; acrescenta uma produção à EBNF (`error` em `fabric`) e torna normativas decisões antes abertas. Há implementação de referência experimental; ainda não há release estável.  
+**Projeto Q-Fabric — Manuscrito técnico de pesquisa, versão 0.1 — revisão editorial e técnica 5**  
+**Data e revisão:** 10 de dezembro de 2026 — revisão 5 da especificação em elaboração v0.1. Compatível com os exemplos da revisão 4; estende as produções `let` e `call` da EBNF para vincular resultados de módulos e instanciar módulos genéricos no ponto de chamada (§11). Há implementação de referência experimental; ainda não há release estável.  
 **Estado:** proposta científica e especificação preliminar, acompanhada de uma implementação de referência experimental em Rust (sem release estável); não constitui padrão ratificado nem dispositivo físico.
 
 > A complexidade de decidir como executar um programa quântico deve residir principalmente no compilador e no modelo de arquitetura, e não no código que o usuário precisa escrever. Descrever o que se quer construir, onde pode ser implementado e quais garantias são necessárias deve ser mais simples que descrever manualmente cada decisão de roteamento.
@@ -17,6 +17,8 @@ Propõe-se QF-HDL (Quantum Fabric Hardware Description Language), uma linguagem 
 **Registro da revisão 3.** A análise técnica independente recebida em 09/12/2026 motivou correções de mínimos de roteamento, critérios comparativos, medição, encapsulamento, EBNF e documentação. Adotamos ASE e análise ciente de estado como propostas; preservamos exemplos SWAP como didática, o tempo relacional como laboratório separado e a lexicografia exata no núcleo. A tolerância percentual fica experimental. O parser Python e as verificações matemáticas foram executados localmente; bibliografia e protocolos de benchmarking permanecem sujeitos a revisão e pré-registro. Não há dados de desempenho comparativo do motor.
 
 **Registro da revisão 4.** A implementação de referência (compilador, simulador, verificador, CLI, servidores MCP e LSP e o ambiente QF Studio) expôs lacunas que a revisão 3 deixava abertas. Esta revisão as resolve no próprio texto, sem alterar silenciosamente o significado de programas válidos: (i) a EBNF ganha a produção `error` de `fabric`, usada pela métrica de risco (§7.2, §11); (ii) o catálogo de diagnósticos passa a enumerar os códigos da análise léxica, da elaboração e do contrato (§6.2); (iii) ficam normativas a comparação de vetores de bits, a reserva dos nomes de portas, o diagnóstico de `parallel`, o tratamento de durações ausentes e a representação de tempo em picossegundos inteiros (§11); (iv) o formato QFC é fixado — esquema, domínio do hash e verificação de reprodução (§7.3); (v) os rótulos de qualidade da solução e o escopo de otimalidade passam a ter nomes estáveis (§12.4); (vi) registram-se o estado do ASE (§7.4), do workspace (§12.1) e do MCP (§13). O Apêndice A.3 lista o que a implementação verifica automaticamente e o Apêndice C.1 descreve o teste diferencial entre o parser Rust e o reconhecedor desta especificação. Continua não havendo dados de desempenho comparativo, benchmarks pré-registrados ou execução em hardware.
+
+**Registro da revisão 5.** Uma revisão externa por pares apontou a ausência de chamadas a módulos com resultado ou com parâmetros genéricos (E1018) como a principal lacuna de modularidade: o módulo de teleporte da §8.2 não podia ser chamado de outro módulo. A revisão 5 fecha essa lacuna: a produção `let` aceita uma chamada (`let r = Teleport(q);`) e as chamadas aceitam argumentos genéricos (`Ghz<3>(q);`), com regras de propriedade linear para o resultado (§8.2, §11). O E1018 fica restrito a parâmetros clássicos sem fonte de valores (§6.2). Programas válidos na revisão 4 mantêm o significado.
 
 **Convenções de evidência.** Publicado: resultado relatado em fonte primária. Proposto: desenho deste manuscrito. Hipótese: questão cujo resultado depende de experimentação. Implementado (revisão 4): comportamento da implementação de referência, coberto pelos testes automatizados do Apêndice A.3, nos limites ali declarados; não equivale a prova formal. Verificado localmente: os cálculos do Apêndice A e a análise sintática do Apêndice C, nos limites explicitados. O Apêndice B reúne a terminologia adotada. A revisão dirigida, até 09/12/2026, usa artigos, preprints identificados e documentação oficial; certas fontes foram acessadas somente por resumo. Não é revisão sistemática exaustiva nem reproduz os experimentos físicos.
 
@@ -375,7 +377,7 @@ O verificador deverá impedir a duplicação de referências proprietárias (*ha
 | E1015 | Número de operandos ou parâmetros incorreto para a porta ou chamada. |
 | E1016 | Versão da linguagem diferente de 0.1. |
 | E1017 | Rótulo `@port` repetido no mesmo módulo. |
-| E1018 | Chamada a módulo genérico ou com valor de resultado (o núcleo não tem sintaxe de instanciação nem de vínculo para chamadas). |
+| E1018 | Parâmetro clássico sem fonte de valores: em módulo de nível superior (use um parâmetro genérico `const`) ou em bloco `unitary`. Desde a revisão 5, chamadas a módulos genéricos e a módulos com resultado fazem parte do núcleo. |
 | E1019 | Efeito proibido em `unitary` (regra acima, agora com código próprio). |
 | E2003 | Malha inválida: sítio fora do intervalo, laço, aresta duplicada, número de sítios não positivo, duração ou probabilidade de erro inválida. |
 | W2004 | Capacidade nativa repetida. |
@@ -500,7 +502,18 @@ module Teleport(in qubit src) -> qubit {
 }
 ~~~
 
-O retorno transfere a única capacidade de saída; a referência de entrada e a extremidade local do par emaranhado são consumidas. O teste forte exige preservar emaranhamento de src com um sistema externo, não apenas transportar |0⟩ ou |1⟩.
+Desde a revisão 5, um módulo com resultado é chamado como qualquer outro, e `let` vincula o resultado. Cada chamada consome o argumento `in` e entrega ao chamador um qubit que passa a lhe pertencer:
+
+~~~qfhdl
+// Dois saltos: cada chamada consome o argumento e devolve um qubit novo.
+module Relay(in qubit msg) -> qubit {
+    let hop = Teleport(msg);
+    let far = Teleport(hop);
+    return far;
+}
+~~~
+
+Usar `msg` ou `hop` depois da chamada é E1001, e deixar `far` sem liberação seria E1005. As chamadas são expandidas na elaboração, então `Relay` compila para duas cópias do protocolo. Em `Teleport`, o retorno transfere a única capacidade de saída; a referência de entrada e a extremidade local do par emaranhado são consumidas. O teste forte exige preservar emaranhamento de src com um sistema externo, não apenas transportar |0⟩ ou |1⟩.
 
 ### 8.3 Protocolo declarativo futuro
 
@@ -588,10 +601,11 @@ block       = "{" , { stmt } , "}" ;
 stmt        = qdecl | let | gate | call | cond | loop | par | ret | discard ;
 qdecl       = "qubit" , var , { "," , var } , ";" ;
 var         = id , [ "[" , expr , "]" ] , [ "@" , "port" , "(" , id , ")" ] ;
-let         = "let" , id , "=" , ("measure" , operand | expr) , ";" ;
+let         = "let" , id , "=" , ("measure" , operand | call_expr | expr) , ";" ;
 gate        = gate_name , [ "(" , expr , { "," , expr } , ")" ] ,
               operand , { "," , operand } , ";" ;
-call        = [ "adjoint" ] , id , "(" , [ operands ] , ")" , ";" ;
+call        = [ "adjoint" ] , call_expr , ";" ;
+call_expr   = id , [ generic_args ] , "(" , [ operands ] , ")" ;
 cond        = "if" , expr , block , [ "else" , block ] ;
 loop        = "for" , id , "in" , expr , ".." , expr , block ;
 par         = "parallel" , block ;
@@ -637,7 +651,9 @@ Lexemas entre barras são expressões regulares; identificadores ASCII são sens
 
 `let` cria vínculo imutável; atribuição clássica mutável e portas parametrizadas definidas pelo usuário ficam fora do núcleo inicial. O retorno admite um identificador ou uma lista ordenada de operandos; o tipo do resultado deve ser compatível. A medição produz resultado clássico sem consumir a referência a qubit, inclusive quando usada com vetores. Descarte é explícito; não existe `return measure` no núcleo (revisões 3 e 4). O retorno de qubit transfere propriedade; ancillas remanescentes devem ser encerradas explicitamente. `in` transfere propriedade ao módulo chamado e `inout` fornece acesso exclusivo com devolução. `for` exige limites resolvidos na elaboração. `place` usa rótulos exportados, nunca nomes locais privados. A gramática e o reconhecedor são protótipos de referência para S0; precedência, diagnósticos e regras semânticas devem ser consolidados em especificação normativa e testados no parser Rust.
 
-**Revisão 4 — decisões normativas.** (a) **Malha:** `error name = p;` declara a probabilidade de erro da capacidade `name`, com 0 ≤ p < 1 (fora disso, E2003); só alimenta a métrica `risk` (§7.2) e não altera a simulação ideal. (b) **Tempo:** literais de tempo são convertidos exatamente para picossegundos inteiros (`us` denota µs); um valor que não seja número inteiro de picossegundos é E0003. Isso mantém o QFC livre de ponto flutuante binário. (c) **Nomes de portas são reservados:** `h`, `x`, `cx` etc. não podem nomear variáveis; a gramática distingue porta de chamada pelo conjunto reservado e o diagnóstico E0001 indica o nome reservado. (d) **Vetores de bits:** uma referência `m` a `bit[N]` em expressão é lida como inteiro sem sinal *little-endian* — o elemento 0 é o bit menos significativo —, de modo que `if m == 2` testa `m[1] = 1 ∧ m[0] = 0`; para um único bit, usar `m[i]`. (e) **`parallel`:** instruções do bloco devem atuar sobre qubits disjuntos (E1006). (f) **Chamadas:** chamadas são expandidas na elaboração; recursão é E1007, e chamar módulo genérico ou com resultado é E1018 enquanto não houver sintaxe de instanciação. (g) **Versão:** a declaração `qfhdl 0.1;` é única e inicial (E0005); outro número é E1016. Na revisão 4, o parser Rust é comparado continuamente ao reconhecedor do Apêndice C (Apêndice C.1).
+**Revisão 4 — decisões normativas.** (a) **Malha:** `error name = p;` declara a probabilidade de erro da capacidade `name`, com 0 ≤ p < 1 (fora disso, E2003); só alimenta a métrica `risk` (§7.2) e não altera a simulação ideal. (b) **Tempo:** literais de tempo são convertidos exatamente para picossegundos inteiros (`us` denota µs); um valor que não seja número inteiro de picossegundos é E0003. Isso mantém o QFC livre de ponto flutuante binário. (c) **Nomes de portas são reservados:** `h`, `x`, `cx` etc. não podem nomear variáveis; a gramática distingue porta de chamada pelo conjunto reservado e o diagnóstico E0001 indica o nome reservado. (d) **Vetores de bits:** uma referência `m` a `bit[N]` em expressão é lida como inteiro sem sinal *little-endian* — o elemento 0 é o bit menos significativo —, de modo que `if m == 2` testa `m[1] = 1 ∧ m[0] = 0`; para um único bit, usar `m[i]`. (e) **`parallel`:** instruções do bloco devem atuar sobre qubits disjuntos (E1006). (f) **Chamadas:** chamadas são expandidas na elaboração; recursão é E1007, e chamar módulo genérico ou com resultado era E1018 enquanto não havia sintaxe de instanciação (substituída pela revisão 5, abaixo). (g) **Versão:** a declaração `qfhdl 0.1;` é única e inicial (E0005); outro número é E1016. Na revisão 4, o parser Rust é comparado continuamente ao reconhecedor do Apêndice C (Apêndice C.1).
+
+**Revisão 5 — chamadas com resultado e instanciação genérica.** (a) **Vínculo do resultado:** `let r = M(args);` chama um módulo que declara tipo de resultado e vincula o valor devolvido. É a única forma de chamada admitida em `let`, sem `adjoint`, pois blocos `unitary` não devolvem valor; vincular chamada que não devolve nada é E1014. (b) **Propriedade do resultado:** um resultado `qubit` é uma nova referência pertencente ao escopo que o recebe. Deve ser liberado com `discard` ou transferido com `return` (do contrário, E1005), mesmo quando o módulo chamado devolve o próprio qubit recebido por `in`; nesse caso, o nome anterior do chamador é consumido e usá-lo é E1001. Chamar como instrução um módulo com resultado `qubit` descarta o resultado e é E1005; um resultado `bit` é vínculo clássico imutável e pode ser ignorado. (c) **Instanciação genérica:** `M<3>(q);` e `let r = M<N, 2>(q);` instanciam as constantes genéricas de `M` na ordem de declaração. Os argumentos são literais inteiros ou nomes de constantes do escopo do chamador; sua quantidade é verificada (E1015) e não há inferência a partir do tamanho dos argumentos. Tamanhos de parâmetros e o tipo do resultado são avaliados com as constantes instanciadas. (d) **Sintaxe:** depois de `let x =`, um identificador seguido de `(`, ou de argumentos genéricos e `(`, inicia uma chamada; qualquer outra coisa é expressão. A escolha não é ambígua porque expressões não contêm chamadas e comparações não se encadeiam, de modo que `let c = n < 3;` continua sendo comparação. (e) **E1018** passa a cobrir apenas parâmetros clássicos sem fonte de valores: os de módulo de nível superior e os de blocos `unitary`.
 
 ## 12. Motor Rust e arquitetura de compilação
 
@@ -1073,6 +1089,7 @@ As verificações abaixo são executadas pela suíte de testes da implementaçã
 | OpenQASM 3 | Importação e exportação com relatório de perdas; ida e volta preserva a distribuição exata dos exemplos. |
 | Modo Aprender do Studio | Para os sete exercícios, a solução de referência passa e o enunciado inicial não passa. |
 | Contrato Studio–motor | Saída do motor gravada e validada contra os esquemas de tempo de execução da interface. |
+| Chamadas com resultado (revisão 5) | `Teleport` chamado de outro módulo: dois saltos reproduzem sin²(0,35) exatamente, e o plano do chamador passa no verificador independente. Reutilizar o argumento consumido (E1001), deixar o resultado sem liberação ou descartá-lo (E1005) e aridade genérica errada (E1015) são rejeitados. |
 
 # Apêndice B — Glossário técnico e convenções editoriais
 
@@ -1117,7 +1134,7 @@ A terminologia brasileira será preferida quando consolidada e inequívoca. Term
 
 O script abaixo lê a EBNF da seção 11 diretamente e constrói um reconhecedor por combinadores de parser (Python com pyparsing 3.3.2). Salvar o bloco como `check_grammar.py`, instalar a dependência em ambiente isolado e executar `python check_grammar.py QF-HDL-v0.1-Manuscrito-de-Pesquisa.md`. Os blocos nucleares são analisados separadamente com prefixo de versão quando necessário. Extensões identificadas por // experimental: são deliberadamente excluídas. Inclui casos positivos adicionais e negativos. Não verifica símbolos, tipos, semântica, aridade, ownership ou viabilidade; a gramática de superfície não é um compilador.
 
-**Resultado observado:** PASS — 10 fragmentos nucleares, 3 casos positivos adicionais, 7 casos negativos rejeitados; 3 extensões experimentais excluídas (revisão 4: um caso negativo acrescentado para a produção `error`). As entradas positivas adicionais são casos sintáticos, não programas semanticamente verificados.
+**Resultado observado:** PASS — 11 fragmentos nucleares, 4 casos positivos adicionais, 9 casos negativos rejeitados; 3 extensões experimentais excluídas (revisão 4: um caso negativo acrescentado para a produção `error`; revisão 5: um caso positivo e dois negativos para chamadas com resultado e argumentos genéricos). As entradas positivas adicionais são casos sintáticos, não programas semanticamente verificados.
 
 ~~~python
 # Reference syntax recognizer; requires pyparsing (tested 3.3.2).
@@ -1201,6 +1218,7 @@ def run(path):
         "qfhdl 0.1; module M<const N:uint,const K:uint>() {qubit q[N] @port(data); rz(-pi/4) q[0]; if true && !false || 1!=2 {x q[0];}}",
         "qfhdl 0.1; deploy GHZ<5> on F {place data[2] at 5; require latency <= 2us;}",
         "qfhdl 0.1; module M() {qubit q[3]; for i in 1..3 {h q[i];}}",
+        "qfhdl 0.1; module M() {qubit q; let r = Teleport(q); let m = GHZ<3>(); Spread<N, 2>(r); let c = n < 3;}",
     ]
     bad = [
         "qfhdl 0.1; module M(){qubit q; return measure q;}",
@@ -1210,6 +1228,8 @@ def run(path):
         "qfhdl 0.1; module M(){if 1 && {}}",
         "qfhdl 0.1; module M(){qubit q; h q; } junk",
         "qfhdl 0.1; fabric F { error cx = 1us; }",
+        "qfhdl 0.1; module M(){let r = adjoint U(q);}",
+        "qfhdl 0.1; module M(){G<>(q);}",
     ]
     for code in good:
         parser.parse_string(code, parse_all=True)

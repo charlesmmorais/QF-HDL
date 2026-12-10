@@ -1,0 +1,31 @@
+// Calling a module that returns a qubit (manuscript §8.2, §11).
+// `Relay` sends ry(0.7)|0> through two teleportation hops: each call consumes
+// its `in` argument and binds the returned qubit with `let`.
+// `qf run teleport-relay.qfhdl --module Relay` gives 1 with probability
+// sin²(0.35) ≈ 0.117579, the same as a single hop.
+qfhdl 0.1;
+
+module Teleport(in qubit src) -> qubit {
+    qubit a, b;
+    h a;
+    cx a, b;
+    cx src, a;
+    h src;
+    let mz = measure src;
+    let mx = measure a;
+    if mx == 1 { x b; }
+    if mz == 1 { z b; }
+    discard src;
+    discard a;
+    return b;
+}
+
+module Relay() -> bit {
+    qubit msg;
+    ry(0.7) msg;
+    let hop = Teleport(msg);
+    let far = Teleport(hop);
+    let result = measure far;
+    discard far;
+    return result;
+}

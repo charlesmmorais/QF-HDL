@@ -82,6 +82,9 @@ enum Binding {
         ids: Vec<u32>,
         array: bool,
         def: Span,
+        /// Value of [`Elaborator::epoch`] when the binding was created. The
+        /// binding is stale for a qubit revived after it (see `revived`).
+        epoch: u64,
     },
     Bits {
         bits: Vec<u32>,
@@ -128,11 +131,31 @@ enum QState {
     Ended(EndKind, Span),
 }
 
-/// One lexical scope: names and the qubits allocated in it.
+/// A qubit that a scope must see released before it ends (E1005).
+#[derive(Debug)]
+struct Owned {
+    id: u32,
+    /// Where the scope acquired it: the declaration or the `let` binding.
+    origin: Span,
+    /// Source-level name (`q`, `q[1]`), used in the suggested `discard`.
+    name: String,
+    /// Acquired as the result of a module call rather than allocated.
+    bound: bool,
+}
+
+/// One lexical scope: names and the qubits it owns.
 #[derive(Debug, Default)]
 struct Scope {
     names: HashMap<String, Binding>,
-    owned: Vec<(u32, Span)>,
+    owned: Vec<Owned>,
+}
+
+/// The value a module returns: bound by a caller, or the output of a
+/// top-level module.
+#[derive(Debug, Clone)]
+enum CallResult {
+    Qubits { ids: Vec<u32>, array: bool },
+    Bits { bits: Vec<u32>, array: bool },
 }
 
 /// Result of evaluating an expression.
@@ -190,6 +213,13 @@ pub(crate) struct Elaborator<'f> {
     index: &'f Index<'f>,
     scopes: Vec<Scope>,
     qstate: Vec<QState>,
+    /// Per qubit: the epoch and the call at which it was last returned to a
+    /// caller. A pass-through (`module Id(in qubit a) -> qubit { return a; }`)
+    /// hands back the same qubit under a new name; bindings older than that
+    /// must not reach it any more.
+    revived: Vec<Option<(u64, Span)>>,
+    /// Incremented each time a call returns qubits to its caller.
+    epoch: u64,
     circuit: Circuit,
     ports: BTreeMap<String, u32>,
     port_spans: HashMap<String, Span>,
@@ -206,6 +236,8 @@ impl<'f> Elaborator<'f> {
             index,
             scopes: vec![Scope::default()],
             qstate: Vec::new(),
+            revived: Vec::new(),
+            epoch: 0,
             circuit: Circuit::new(name),
             ports: BTreeMap::new(),
             port_spans: HashMap::new(),
@@ -296,18 +328,35 @@ impl<'f> Elaborator<'f> {
         self.scopes.push(Scope::default());
     }
 
-    /// Pop a scope, reporting qubits allocated in it that are still alive (E1005).
+    /// Pop a scope, reporting qubits it owns that are still alive (E1005).
     fn pop_scope(&mut self, end: Span) {
         let scope = self.scopes.pop().expect("scope stack is never empty");
-        for (id, decl) in scope.owned {
+        for owned in scope.owned {
+            let id = owned.id;
             if self.qstate[id as usize] == QState::Alive {
-                let name = self.circuit.qubits[id as usize].name.clone();
+                let (subject, origin, note) = if owned.bound {
+                    (
+                        owned.name.clone(),
+                        "bound here to the result of a call",
+                        "a qubit returned by a call belongs to the caller and must be closed with `discard` (or transferred with `return`)",
+                    )
+                } else {
+                    (
+                        self.circuit.qubits[id as usize].name.clone(),
+                        "allocated here",
+                        "ancillas must be closed explicitly with `discard` (or transferred with `return`)",
+                    )
+                };
+                let name = owned.name;
                 let insert_at = end.start as usize;
                 self.err(
-                    Diagnostic::error("E1005", format!("qubit `{name}` is never released"))
-                        .with_primary(decl, "allocated here")
-                        .with_secondary(Span::new(insert_at, insert_at + 1), "scope ends while it is still alive")
-                        .with_note("ancillas must be closed explicitly with `discard` (or transferred with `return`)")
+                    Diagnostic::error("E1005", format!("qubit `{subject}` is never released"))
+                        .with_primary(owned.origin, origin)
+                        .with_secondary(
+                            Span::new(insert_at, insert_at + 1),
+                            "scope ends while it is still alive",
+                        )
+                        .with_note(note)
                         .with_rule("§6.2 linear ownership; §11")
                         .with_suggestion(Suggestion {
                             message: format!("add `discard {name};` before the end of the scope"),
@@ -333,12 +382,18 @@ impl<'f> Elaborator<'f> {
             input,
         });
         self.qstate.push(QState::Alive);
+        self.revived.push(None);
         if !input {
             self.scopes
                 .last_mut()
                 .expect("scope stack is never empty")
                 .owned
-                .push((id, decl));
+                .push(Owned {
+                    id,
+                    origin: decl,
+                    name,
+                    bound: false,
+                });
         }
         id
     }
@@ -597,10 +652,16 @@ impl<'f> Elaborator<'f> {
                 Some(out)
             }
             Operand::Name { name, index, span } => match self.resolve(name)? {
-                Binding::Qubits { ids, array, .. } => match (index, array) {
-                    (None, _) => Some(ids.iter().map(|q| (*q, *span)).collect()),
+                Binding::Qubits {
+                    ids, array, epoch, ..
+                } => match (index, array) {
+                    (None, _) => {
+                        self.check_current(name, &ids, epoch, *span)?;
+                        Some(ids.iter().map(|q| (*q, *span)).collect())
+                    }
                     (Some(ix), true) => {
                         let i = self.const_index(ix, ids.len(), &name.name)?;
+                        self.check_current(name, &ids[i..=i], epoch, *span)?;
                         Some(vec![(ids[i], *span)])
                     }
                     (Some(_), false) => {
@@ -631,6 +692,35 @@ impl<'f> Elaborator<'f> {
                 }
             },
         }
+    }
+
+    /// Reject a binding that a later call result superseded (E1001): after
+    /// `let r = Id(q);` passes `q` through, only `r` names that qubit.
+    fn check_current(&mut self, name: &Ident, ids: &[u32], epoch: u64, span: Span) -> Option<()> {
+        let Some((_, at)) = ids
+            .iter()
+            .filter_map(|q| self.revived[*q as usize])
+            .find(|(revived, _)| *revived > epoch)
+        else {
+            return Some(());
+        };
+        self.err(
+            Diagnostic::error(
+                "E1001",
+                format!(
+                    "use of `{}` after it was {}",
+                    name.name,
+                    EndKind::Transferred.verb()
+                ),
+            )
+            .with_primary(span, "used here")
+            .with_secondary(at, "transferred here; the call's result now owns the qubit")
+            .with_note(
+                "qubit references are linear: use the name bound to the call's result instead",
+            )
+            .with_rule("§6.2 linear ownership"),
+        );
+        None
     }
 
     /// Whether an operand denotes a single qubit (scalar or indexed element).
@@ -774,6 +864,11 @@ impl<'f> Elaborator<'f> {
                         format!("```qfhdl\nlet {}: {ty} = measure …\n```\nMeasurement result (Z basis). The measured qubits stay alive, conditioned on the outcome.", name.name),
                     );
                 }
+                LetValue::Call(c) => {
+                    if let Some(result) = self.call(c, s.span, frame, Some(name), &mut ops) {
+                        self.bind_result(name, c, result);
+                    }
+                }
                 LetValue::Expr(e) => {
                     let Some(v) = self.eval(e) else { return };
                     let (b, desc) = match v {
@@ -807,11 +902,11 @@ impl<'f> Elaborator<'f> {
                 params,
                 operands,
             } => self.gate(gate, params, operands, s.span, frame, &mut ops),
-            StmtKind::Call {
-                adjoint,
-                callee,
-                args,
-            } => self.call(*adjoint, callee, args, s.span, frame, &mut ops),
+            StmtKind::Call(c) => {
+                if let Some(result) = self.call(c, s.span, frame, None, &mut ops) {
+                    self.drop_result(c, result, s.span);
+                }
+            }
             StmtKind::If {
                 cond,
                 then_block,
@@ -845,15 +940,29 @@ impl<'f> Elaborator<'f> {
                         ) {
                             return;
                         }
+                        // Both branches start from the same linear state. Qubits
+                        // allocated inside a branch are local to it (its scope
+                        // checks them), so only the shared prefix is restored
+                        // and joined.
                         let before = self.qstate.clone();
+                        let revived_before = self.revived.clone();
                         let mut then_ops = Vec::new();
                         self.scoped_block(then_block, frame, &mut then_ops);
-                        let after_then = std::mem::replace(&mut self.qstate, before);
+                        let after_then = self.qstate[..before.len()].to_vec();
+                        let revived_then = self.revived[..before.len()].to_vec();
+                        self.qstate[..before.len()].copy_from_slice(&before);
+                        self.revived[..before.len()].copy_from_slice(&revived_before);
                         let mut else_ops = Vec::new();
                         if let Some(b) = else_block {
                             self.scoped_block(b, frame, &mut else_ops);
                         }
                         self.join_branches(&after_then, s.span);
+                        // A name superseded in either branch stays superseded.
+                        for (now, then) in self.revived.iter_mut().zip(revived_then) {
+                            if then.map(|(e, _)| e) > now.map(|(e, _)| e) {
+                                *now = then;
+                            }
+                        }
                         ops.push(
                             Op::new(OpKind::If {
                                 cond: expr,
@@ -964,11 +1073,10 @@ impl<'f> Elaborator<'f> {
     }
 
     /// Merge linear states after a two-way branch (E1004 on mismatch).
+    /// `after_then` covers the qubits that existed before the branch.
     fn join_branches(&mut self, after_then: &[QState], span: Span) {
-        let n = after_then.len().max(self.qstate.len());
-        for q in 0..n {
-            let a = after_then.get(q).copied().unwrap_or(QState::Alive);
-            let b = self.qstate.get(q).copied().unwrap_or(QState::Alive);
+        for (q, &a) in after_then.iter().enumerate() {
+            let b = self.qstate[q];
             match (a, b) {
                 (QState::Alive, QState::Ended(_, at)) | (QState::Ended(_, at), QState::Alive) => {
                     let name = self.circuit.qubits[q].name.clone();
@@ -982,9 +1090,7 @@ impl<'f> Elaborator<'f> {
                         .with_note("both branches must end the qubit, or neither")
                         .with_rule("§6.2 mutually exclusive branches return compatible resources"),
                     );
-                    if q < self.qstate.len() {
-                        self.qstate[q] = QState::Ended(EndKind::Discarded, at);
-                    }
+                    self.qstate[q] = QState::Ended(EndKind::Discarded, at);
                 }
                 (QState::Ended(..), QState::Ended(..)) | (QState::Alive, QState::Alive) => {}
             }
@@ -1066,6 +1172,7 @@ impl<'f> Elaborator<'f> {
                 ids,
                 array: size.is_some(),
                 def: v.name.span,
+                epoch: self.epoch,
             },
             format!("```qfhdl\nqubit {}: {ty}\n```\nLinear qubit reference, allocated in |0⟩{port_desc}.", v.name.name),
         );
@@ -1187,16 +1294,20 @@ impl<'f> Elaborator<'f> {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
+    /// Expand a call to a module or unitary (§11: calls are inlined).
+    ///
+    /// `bind` is the name of the `let` that receives the result, if any. The
+    /// returned [`CallResult`] is the callee's `return` value, already alive
+    /// again in the caller; the caller decides who owns it.
     fn call(
         &mut self,
-        adjoint: bool,
-        callee: &Ident,
-        args: &[Operand],
+        c: &CallExpr,
         span: Span,
         frame: Frame<'f>,
+        bind: Option<&Ident>,
         out: &mut Vec<Op>,
-    ) {
+    ) -> Option<CallResult> {
+        let callee = &c.callee;
         let Some(target) = self.index.callables.get(callee.name.as_str()).copied() else {
             self.err(
                 Diagnostic::error(
@@ -1205,11 +1316,25 @@ impl<'f> Elaborator<'f> {
                 )
                 .with_primary(callee.span, "not declared"),
             );
-            return;
+            return None;
         };
-        let (params, body, decl_span, decl_name): (&[Param], &Block, Span, &Ident) = match target {
-            Callable::Module(m) => (&m.params, &m.body, m.span, &m.name),
-            Callable::Unitary(u) => (&u.params, &u.body, u.span, &u.name),
+        let (params, body, decl_span, decl_name, generics, ret): (
+            &[Param],
+            &Block,
+            Span,
+            &Ident,
+            &[Ident],
+            Option<&Type>,
+        ) = match target {
+            Callable::Module(m) => (
+                &m.params,
+                &m.body,
+                m.span,
+                &m.name,
+                &m.generics,
+                m.ret.as_ref(),
+            ),
+            Callable::Unitary(u) => (&u.params, &u.body, u.span, &u.name, &[], None),
         };
         self.facts
             .definitions
@@ -1220,9 +1345,9 @@ impl<'f> Elaborator<'f> {
                     .with_primary(callee.span, "recursion")
                     .with_rule("§11 calls are inlined"),
             );
-            return;
+            return None;
         }
-        if adjoint && matches!(target, Callable::Module(_)) {
+        if c.adjoint && matches!(target, Callable::Module(_)) {
             self.err(
                 Diagnostic::error(
                     "E1003",
@@ -1236,7 +1361,7 @@ impl<'f> Elaborator<'f> {
                 .with_note("measurement, reset, loss and discard are not invertible in general")
                 .with_rule("§5.4, §6.2"),
             );
-            return;
+            return None;
         }
         if let Callable::Module(m) = target {
             if frame.unitary.is_some() {
@@ -1246,19 +1371,27 @@ impl<'f> Elaborator<'f> {
                     span,
                     &format!("calling module `{}`", m.name.name),
                 );
-                return;
-            }
-            if !m.generics.is_empty() || m.ret.is_some() {
-                self.err(
-                    Diagnostic::error("E1018", format!("module `{}` cannot be called here", m.name.name))
-                        .with_primary(callee.span, if m.generics.is_empty() { "returns a value that cannot be bound" } else { "is generic" })
-                        .with_note("the core has no syntax to instantiate generics or bind results at call sites")
-                        .with_rule("§11 call"),
-                );
-                return;
+                return None;
             }
         }
-        if args.len() != params.len() {
+        if bind.is_some() && ret.is_none() {
+            let kind = match target {
+                Callable::Module(_) => "module",
+                Callable::Unitary(_) => "unitary",
+            };
+            self.err(
+                Diagnostic::error(
+                    "E1014",
+                    format!("{kind} `{}` returns no value to bind", callee.name),
+                )
+                .with_primary(callee.span, "has no result type")
+                .with_secondary(decl_name.span, "declared here")
+                .with_note(format!("call it as a statement: `{}(…);`", callee.name))
+                .with_rule("§11 call results"),
+            );
+            return None;
+        }
+        if c.args.len() != params.len() {
             self.err(
                 Diagnostic::error(
                     "E1015",
@@ -1266,31 +1399,39 @@ impl<'f> Elaborator<'f> {
                         "`{}` takes {} argument(s), found {}",
                         callee.name,
                         params.len(),
-                        args.len()
+                        c.args.len()
                     ),
                 )
                 .with_primary(span, "wrong number of arguments")
                 .with_secondary(decl_name.span, "declared here"),
             );
-            return;
+            return None;
         }
+        let mut callee_scope = self.instantiate(c, generics, decl_name)?;
+
+        // Parameter sizes may depend on the generic constants: evaluate them
+        // in the callee's scope, not the caller's.
+        let caller_scopes = std::mem::replace(&mut self.scopes, vec![callee_scope]);
+        let mut sizes = Vec::with_capacity(params.len());
+        for p in params {
+            sizes.push(match (&p.ty.base, &p.ty.size) {
+                (BaseType::Qubit, Some(e)) => self.const_uint(e, "a parameter size"),
+                _ => Some(1),
+            });
+        }
+        callee_scope = std::mem::replace(&mut self.scopes, caller_scopes)
+            .pop()
+            .expect("the callee scope was just pushed");
 
         // Bind arguments in a fresh scope stack (callees do not see caller names).
-        let mut callee_scope = Scope::default();
         let mut moved = Vec::new();
         let mut inout = Vec::new();
         let mut all_args: Vec<(u32, Span)> = Vec::new();
-        for (p, a) in params.iter().zip(args) {
+        for ((p, a), want) in params.iter().zip(&c.args).zip(sizes) {
             match p.ty.base {
                 BaseType::Qubit => {
-                    let Some(qs) = self.qubits(a) else { return };
-                    let want = match &p.ty.size {
-                        None => 1,
-                        Some(e) => match self.const_uint(e, "a parameter size") {
-                            Some(n) => n as usize,
-                            None => return,
-                        },
-                    };
+                    let want = want? as usize;
+                    let qs = self.qubits(a)?;
                     if qs.len() != want {
                         self.err(
                             Diagnostic::error(
@@ -1304,7 +1445,7 @@ impl<'f> Elaborator<'f> {
                             .with_primary(a.span(), "size mismatch")
                             .with_secondary(p.span, "parameter declared here"),
                         );
-                        return;
+                        return None;
                     }
                     all_args.extend(qs.iter().copied());
                     let ids: Vec<u32> = qs.iter().map(|(q, _)| *q).collect();
@@ -1318,6 +1459,7 @@ impl<'f> Elaborator<'f> {
                             ids,
                             array: p.ty.size.is_some(),
                             def: p.name.span,
+                            epoch: self.epoch,
                         },
                     );
                 }
@@ -1327,14 +1469,14 @@ impl<'f> Elaborator<'f> {
                             Diagnostic::error("E1014", "bit arguments must be names")
                                 .with_primary(a.span(), "expected a bit binding"),
                         );
-                        return;
+                        return None;
                     };
                     let Some(Binding::Bits { bits, array, .. }) = self.resolve(name) else {
                         self.err(
                             Diagnostic::error("E1014", format!("`{}` is not a bit", name.name))
                                 .with_primary(a.span(), "expected bits"),
                         );
-                        return;
+                        return None;
                     };
                     callee_scope.names.insert(
                         p.name.name.clone(),
@@ -1351,7 +1493,7 @@ impl<'f> Elaborator<'f> {
                             Diagnostic::error("E1014", "classical arguments must be names")
                                 .with_primary(a.span(), "expected a constant"),
                         );
-                        return;
+                        return None;
                     };
                     let Some(Eval::Const(value)) = self.eval_name(name, index.as_deref(), a.span())
                     else {
@@ -1362,7 +1504,7 @@ impl<'f> Elaborator<'f> {
                             )
                             .with_primary(a.span(), "not constant"),
                         );
-                        return;
+                        return None;
                     };
                     callee_scope.names.insert(
                         p.name.name.clone(),
@@ -1375,20 +1517,24 @@ impl<'f> Elaborator<'f> {
             }
         }
         if !self.use_qubits(&all_args, &format!("call to `{}`", callee.name)) {
-            return;
+            return None;
         }
 
         let saved_scopes = std::mem::replace(&mut self.scopes, vec![callee_scope]);
         self.call_stack.push(callee.name.clone());
         self.prefixes.push(format!("{}.", callee.name));
-        let callee_frame = Frame {
-            unitary: match target {
-                Callable::Unitary(u) => Some(u),
-                Callable::Module(_) => None,
-            },
-        };
         let mut body_ops = Vec::new();
-        self.block_stmts(&body.stmts, callee_frame, &mut body_ops);
+        let result = match target {
+            Callable::Module(m) => {
+                let (stmts, ret_stmt) = split_return(&body.stmts);
+                self.block_stmts(stmts, Frame { unitary: None }, &mut body_ops);
+                self.module_return(m, ret_stmt)
+            }
+            Callable::Unitary(u) => {
+                self.block_stmts(&body.stmts, Frame { unitary: Some(u) }, &mut body_ops);
+                None
+            }
+        };
         self.pop_scope(closing(decl_span));
         self.prefixes.pop();
         self.call_stack.pop();
@@ -1427,8 +1573,22 @@ impl<'f> Elaborator<'f> {
                 );
             }
         }
+        // A returned qubit is a live capability again, now held by the caller
+        // (it may be a fresh qubit of the callee or an `in` argument passed
+        // through).
+        if let Some(CallResult::Qubits { ids, .. }) = &result {
+            self.epoch += 1;
+            for q in ids {
+                self.qstate[*q as usize] = QState::Alive;
+                // A returned `inout` argument was already reported (E1001):
+                // keep the caller's name usable to avoid cascades.
+                if !inout.contains(q) {
+                    self.revived[*q as usize] = Some((self.epoch, span));
+                }
+            }
+        }
 
-        let mut inlined = if adjoint {
+        let mut inlined = if c.adjoint {
             let mut rev = Vec::with_capacity(body_ops.len());
             for op in body_ops.into_iter().rev() {
                 if let OpKind::Gate {
@@ -1449,6 +1609,191 @@ impl<'f> Elaborator<'f> {
             set_span_deep(op, src_span(span));
         }
         out.extend(inlined);
+        result
+    }
+
+    /// The generic constants of a callee, bound to the call's arguments.
+    fn instantiate(
+        &mut self,
+        c: &CallExpr,
+        generics: &[Ident],
+        decl_name: &Ident,
+    ) -> Option<Scope> {
+        if c.generic_args.len() != generics.len() {
+            let at = match (c.generic_args.first(), c.generic_args.last()) {
+                (Some(first), Some(last)) => first.span().to(last.span()),
+                _ => c.callee.span,
+            };
+            let mut d = Diagnostic::error(
+                "E1015",
+                format!(
+                    "`{}` takes {} generic argument(s), found {}",
+                    c.callee.name,
+                    generics.len(),
+                    c.generic_args.len()
+                ),
+            )
+            .with_primary(at, "wrong number of generic arguments")
+            .with_secondary(decl_name.span, "declared here")
+            .with_rule("§11 call");
+            if c.generic_args.is_empty() {
+                let names: Vec<&str> = generics.iter().map(|g| g.name.as_str()).collect();
+                d = d.with_note(format!(
+                    "instantiate it explicitly: `{}<{}>(…)`",
+                    c.callee.name,
+                    names.join(", ")
+                ));
+            }
+            self.err(d);
+            return None;
+        }
+        let mut scope = Scope::default();
+        for (g, a) in generics.iter().zip(&c.generic_args) {
+            let value = match a {
+                GenericArg::Int(i) => i64::try_from(i.value).unwrap_or(i64::MAX),
+                GenericArg::Name(n) => match self.eval_name(n, None, n.span)? {
+                    Eval::Const(Value::Int(v)) if v >= 0 => v,
+                    Eval::Const(v) => {
+                        self.err(
+                            Diagnostic::error(
+                                "E1014",
+                                format!(
+                                    "generic argument must be a non-negative integer, found {v}"
+                                ),
+                            )
+                            .with_primary(n.span, "expected uint")
+                            .with_secondary(g.span, "generic parameter declared here"),
+                        );
+                        return None;
+                    }
+                    Eval::Runtime(_) => {
+                        self.err(
+                            Diagnostic::error(
+                                "E1010",
+                                "a generic argument must be a compile-time constant",
+                            )
+                            .with_primary(n.span, "depends on a measurement result")
+                            .with_rule("§11: elaborated statically"),
+                        );
+                        return None;
+                    }
+                },
+            };
+            scope.names.insert(
+                g.name.clone(),
+                Binding::Const {
+                    value: Value::Int(value),
+                    def: g.span,
+                },
+            );
+        }
+        Some(scope)
+    }
+
+    /// `let name = M(…);`: the current scope takes ownership of the result.
+    fn bind_result(&mut self, name: &Ident, c: &CallExpr, result: CallResult) {
+        match result {
+            CallResult::Qubits { ids, array } => {
+                let scope = self.scopes.last_mut().expect("scope stack is never empty");
+                for (i, q) in ids.iter().enumerate() {
+                    // Inputs of the top-level module are checked by the
+                    // parameter post-conditions instead.
+                    if self.circuit.qubits[*q as usize].input {
+                        continue;
+                    }
+                    scope.owned.push(Owned {
+                        id: *q,
+                        origin: name.span,
+                        name: if array {
+                            format!("{}[{i}]", name.name)
+                        } else {
+                            name.name.clone()
+                        },
+                        bound: true,
+                    });
+                }
+                let ty = if array {
+                    format!("qubit[{}]", ids.len())
+                } else {
+                    "qubit".to_owned()
+                };
+                self.declare(
+                    name,
+                    Binding::Qubits {
+                        ids,
+                        array,
+                        def: name.span,
+                        epoch: self.epoch,
+                    },
+                    format!(
+                        "```qfhdl\nlet {}: {ty} = {}(…)\n```\nQubit returned by a module call, now owned by this scope: release it with `discard` or `return`.",
+                        name.name, c.callee.name
+                    ),
+                );
+            }
+            CallResult::Bits { bits, array } => {
+                let ty = if array {
+                    format!("bit[{}]", bits.len())
+                } else {
+                    "bit".to_owned()
+                };
+                self.declare(
+                    name,
+                    Binding::Bits {
+                        bits,
+                        array,
+                        def: name.span,
+                    },
+                    format!(
+                        "```qfhdl\nlet {}: {ty} = {}(…)\n```\nClassical result of a module call.",
+                        name.name, c.callee.name
+                    ),
+                );
+            }
+        }
+    }
+
+    /// A call used as a statement drops its result. Classical results may be
+    /// ignored; a qubit result would leak (E1005).
+    fn drop_result(&mut self, c: &CallExpr, result: CallResult, span: Span) {
+        let CallResult::Qubits { ids, .. } = result else {
+            return;
+        };
+        let insert_at = c.span.start as usize;
+        self.err(
+            Diagnostic::error(
+                "E1005",
+                format!(
+                    "the qubit returned by `{}` is never released",
+                    c.callee.name
+                ),
+            )
+            .with_primary(c.span, "result dropped here")
+            .with_note(
+                "bind it with `let` and close it with `discard` (or transfer it with `return`)",
+            )
+            .with_rule("§6.2 linear ownership; §11 call results")
+            .with_suggestion(Suggestion {
+                message: "bind the result with `let`".into(),
+                edits: vec![TextEdit {
+                    span: Span::new(insert_at, insert_at),
+                    text: "let result = ".into(),
+                }],
+                verified: false,
+            }),
+        );
+        // Avoid cascades.
+        for q in ids {
+            self.qstate[q as usize] = QState::Ended(EndKind::Discarded, span);
+        }
+    }
+}
+
+/// Split a trailing `return` off a module body.
+fn split_return(stmts: &[Stmt]) -> (&[Stmt], Option<&Stmt>) {
+    match stmts.split_last() {
+        Some((last, rest)) if matches!(last.kind, StmtKind::Return { .. }) => (rest, Some(last)),
+        _ => (stmts, None),
     }
 }
 
@@ -1581,6 +1926,7 @@ pub(crate) fn module(
                         ids,
                         array: n.is_some(),
                         def: p.name.span,
+                        epoch: e.epoch,
                     },
                     format!(
                         "```qfhdl\n{mode} qubit {}\n```\nQubit provided by the caller.",
@@ -1601,53 +1947,14 @@ pub(crate) fn module(
         }
     }
 
-    let frame = Frame { unitary: None };
     let mut ops = Vec::new();
-    let stmts = &m.body.stmts;
-    let (body, ret_stmt) = match stmts.last() {
-        Some(
-            s @ Stmt {
-                kind: StmtKind::Return { .. },
-                ..
-            },
-        ) => (&stmts[..stmts.len() - 1], Some(s)),
-        _ => (&stmts[..], None),
-    };
-    e.block_stmts(body, frame, &mut ops);
+    let (body, ret_stmt) = split_return(&m.body.stmts);
+    e.block_stmts(body, Frame { unitary: None }, &mut ops);
     e.circuit.ops = ops;
-
-    // Return.
-    match (ret_stmt, &m.ret) {
-        (Some(s), None) => {
-            e.err(
-                Diagnostic::error(
-                    "E1011",
-                    format!(
-                        "module `{}` declares no result type but returns a value",
-                        m.name.name
-                    ),
-                )
-                .with_primary(s.span, "unexpected `return`")
-                .with_note("add `-> bit[…]` or `-> qubit` to the signature"),
-            );
-        }
-        (None, Some(ty)) => {
-            e.err(
-                Diagnostic::error(
-                    "E1012",
-                    format!("module `{}` must end with `return`", m.name.name),
-                )
-                .with_primary(ty.span, "result type declared here")
-                .with_secondary(closing(m.body.span), "body ends without `return`"),
-            );
-        }
-        (Some(s), Some(ty)) => {
-            if let StmtKind::Return { value } = &s.kind {
-                e.return_value(value, ty, s.span);
-                e.record_effects(s.span, &[], EffectSet::EMPTY);
-            }
-        }
-        (None, None) => {}
+    match e.module_return(m, ret_stmt) {
+        Some(CallResult::Qubits { ids, .. }) => e.circuit.output = Output::Qubits(ids),
+        Some(CallResult::Bits { bits, .. }) => e.circuit.output = Output::Bits(bits),
+        None => {}
     }
 
     // Parameter post-conditions at the module boundary.
@@ -1698,19 +2005,57 @@ pub(crate) fn module(
 }
 
 impl Elaborator<'_> {
-    fn return_value(&mut self, value: &Operand, ty: &Type, span: Span) {
+    /// Check the trailing `return` of a module body against its result type
+    /// (E1011, E1012) and evaluate it, in the module's own scope.
+    fn module_return(&mut self, m: &ModuleDecl, ret_stmt: Option<&Stmt>) -> Option<CallResult> {
+        match (ret_stmt, &m.ret) {
+            (Some(s), None) => {
+                self.err(
+                    Diagnostic::error(
+                        "E1011",
+                        format!(
+                            "module `{}` declares no result type but returns a value",
+                            m.name.name
+                        ),
+                    )
+                    .with_primary(s.span, "unexpected `return`")
+                    .with_note("add `-> bit[…]` or `-> qubit` to the signature"),
+                );
+                None
+            }
+            (None, Some(ty)) => {
+                self.err(
+                    Diagnostic::error(
+                        "E1012",
+                        format!("module `{}` must end with `return`", m.name.name),
+                    )
+                    .with_primary(ty.span, "result type declared here")
+                    .with_secondary(closing(m.body.span), "body ends without `return`"),
+                );
+                None
+            }
+            (Some(s), Some(ty)) => {
+                let StmtKind::Return { value } = &s.kind else {
+                    unreachable!("split_return yields only `return` statements")
+                };
+                let result = self.return_value(value, ty, s.span);
+                self.record_effects(s.span, &[], EffectSet::EMPTY);
+                result
+            }
+            (None, None) => None,
+        }
+    }
+
+    fn return_value(&mut self, value: &Operand, ty: &Type, span: Span) -> Option<CallResult> {
         let want_len = match &ty.size {
             None => 1usize,
-            Some(e) => match self.const_uint(e, "a result size") {
-                Some(n) => n as usize,
-                None => return,
-            },
+            Some(e) => self.const_uint(e, "a result size")? as usize,
         };
         match ty.base {
             BaseType::Bit => {
                 let mut bits = Vec::new();
                 if !self.collect_bits(value, &mut bits) {
-                    return;
+                    return None;
                 }
                 if bits.len() != want_len {
                     self.err(
@@ -1725,14 +2070,17 @@ impl Elaborator<'_> {
                         .with_primary(value.span(), "size mismatch")
                         .with_secondary(ty.span, "declared here"),
                     );
-                    return;
+                    return None;
                 }
-                self.circuit.output = Output::Bits(bits);
+                Some(CallResult::Bits {
+                    bits,
+                    array: ty.size.is_some(),
+                })
             }
             BaseType::Qubit => {
-                let Some(qs) = self.qubits(value) else { return };
+                let qs = self.qubits(value)?;
                 if !self.use_qubits(&qs, "return") {
-                    return;
+                    return None;
                 }
                 if qs.len() != want_len {
                     self.err(
@@ -1747,12 +2095,15 @@ impl Elaborator<'_> {
                         .with_primary(value.span(), "size mismatch")
                         .with_secondary(ty.span, "declared here"),
                     );
-                    return;
+                    return None;
                 }
                 for (q, _) in &qs {
                     self.qstate[*q as usize] = QState::Ended(EndKind::Returned, span);
                 }
-                self.circuit.output = Output::Qubits(qs.into_iter().map(|(q, _)| q).collect());
+                Some(CallResult::Qubits {
+                    ids: qs.into_iter().map(|(q, _)| q).collect(),
+                    array: ty.size.is_some(),
+                })
             }
             BaseType::Uint | BaseType::Bool => {
                 self.err(
@@ -1765,6 +2116,7 @@ impl Elaborator<'_> {
                     )
                     .with_primary(ty.span, "unsupported result type"),
                 );
+                None
             }
         }
     }
@@ -1845,6 +2197,7 @@ pub(crate) fn unitary(index: &Index<'_>, u: &UnitaryDecl) -> (Vec<Diagnostic>, F
                 ids,
                 array: p.ty.size.is_some(),
                 def: p.name.span,
+                epoch: e.epoch,
             },
             format!(
                 "```qfhdl\n{mode} qubit {}\n```\nParameter of a unitary block.",

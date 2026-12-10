@@ -529,6 +529,8 @@ impl<'s> Parser<'s> {
                 self.expect_punct(Punct::Assign)?;
                 let value = if self.eat_kw(Kw::Measure) {
                     LetValue::Measure(self.operand()?)
+                } else if self.call_ahead() {
+                    LetValue::Call(self.call_expr(false)?)
                 } else {
                     LetValue::Expr(self.expr()?)
                 };
@@ -559,20 +561,9 @@ impl<'s> Parser<'s> {
             }
             TokKind::Kw(Kw::Adjoint) | TokKind::Ident => {
                 let adjoint = self.eat_kw(Kw::Adjoint);
-                let callee = self.ident()?;
-                self.expect_punct(Punct::LParen)?;
-                let args = if self.at_punct(Punct::RParen) {
-                    Vec::new()
-                } else {
-                    self.operands()?
-                };
-                self.expect_punct(Punct::RParen)?;
+                let call = self.call_expr(adjoint)?;
                 self.expect_punct(Punct::Semi)?;
-                StmtKind::Call {
-                    adjoint,
-                    callee,
-                    args,
-                }
+                StmtKind::Call(call)
             }
             TokKind::Kw(Kw::If) => {
                 self.bump();
@@ -658,6 +649,83 @@ impl<'s> Parser<'s> {
             kind,
             span: start.to(self.prev_span()),
         })
+    }
+
+    /// Whether the tokens ahead form the head of a `call_expr`: an identifier
+    /// followed by `(`, or by `generic_args` and `(`.
+    ///
+    /// Used after `let x =`, where a call and an expression may both start with
+    /// an identifier. The test mirrors the ordered choice of the grammar
+    /// (`call_expr | expr`): whenever it holds, no expression followed by `;`
+    /// can match, because expressions contain no `(` after a name and
+    /// comparisons do not chain, so committing to the call never rejects a
+    /// program the grammar accepts.
+    fn call_ahead(&self) -> bool {
+        if self.peek().kind != TokKind::Ident {
+            return false;
+        }
+        let at = |k: usize, p: Punct| self.peek_at(k).kind == TokKind::Punct(p);
+        if at(1, Punct::LParen) {
+            return true;
+        }
+        if !at(1, Punct::Lt) {
+            return false;
+        }
+        let mut k = 2;
+        loop {
+            if !matches!(self.peek_at(k).kind, TokKind::Int | TokKind::Ident) {
+                return false;
+            }
+            k += 1;
+            if at(k, Punct::Comma) {
+                k += 1;
+            } else {
+                return at(k, Punct::Gt) && at(k + 1, Punct::LParen);
+            }
+        }
+    }
+
+    /// `call_expr = id , [ generic_args ] , "(" , [ operands ] , ")"`.
+    /// The caller has already consumed `adjoint`, if present.
+    fn call_expr(&mut self, adjoint: bool) -> PResult<CallExpr> {
+        let callee = self.ident()?;
+        let generic_args = if self.at_punct(Punct::Lt) {
+            self.generic_args()?
+        } else {
+            Vec::new()
+        };
+        self.expect_punct(Punct::LParen)?;
+        let args = if self.at_punct(Punct::RParen) {
+            Vec::new()
+        } else {
+            self.operands()?
+        };
+        let close = self.expect_punct(Punct::RParen)?;
+        Ok(CallExpr {
+            adjoint,
+            span: callee.span.to(close),
+            callee,
+            generic_args,
+            args,
+        })
+    }
+
+    /// `generic_args = "<" , generic_arg , { "," , generic_arg } , ">"`.
+    fn generic_args(&mut self) -> PResult<Vec<GenericArg>> {
+        self.expect_punct(Punct::Lt)?;
+        let mut args = Vec::new();
+        loop {
+            match self.peek().kind {
+                TokKind::Int => args.push(GenericArg::Int(self.integer()?)),
+                TokKind::Ident => args.push(GenericArg::Name(self.ident()?)),
+                _ => return Err(self.unexpected("an integer or identifier")),
+            }
+            if !self.eat_punct(Punct::Comma) {
+                break;
+            }
+        }
+        self.expect_punct(Punct::Gt)?;
+        Ok(args)
     }
 
     fn var_decl(&mut self) -> PResult<VarDecl> {
@@ -848,21 +916,11 @@ impl<'s> Parser<'s> {
     fn deploy(&mut self) -> PResult<DeployDecl> {
         let start = self.expect_kw(Kw::Deploy)?;
         let module = self.ident()?;
-        let mut generic_args = Vec::new();
-        if self.eat_punct(Punct::Lt) {
-            loop {
-                let t = self.peek();
-                match t.kind {
-                    TokKind::Int => generic_args.push(GenericArg::Int(self.integer()?)),
-                    TokKind::Ident => generic_args.push(GenericArg::Name(self.ident()?)),
-                    _ => return Err(self.unexpected("an integer or identifier")),
-                }
-                if !self.eat_punct(Punct::Comma) {
-                    break;
-                }
-            }
-            self.expect_punct(Punct::Gt)?;
-        }
+        let generic_args = if self.at_punct(Punct::Lt) {
+            self.generic_args()?
+        } else {
+            Vec::new()
+        };
         self.expect_kw(Kw::On)?;
         let fabric = self.ident()?;
         self.expect_punct(Punct::LBrace)?;
@@ -1170,6 +1228,77 @@ mod tests {
             panic!()
         };
         assert_eq!(d.rules.len(), 2);
+    }
+
+    fn first_stmt(f: &File) -> &StmtKind {
+        let Decl::Module(m) = &f.decls[0] else {
+            panic!("expected a module")
+        };
+        &m.body.stmts[0].kind
+    }
+
+    #[test]
+    fn let_binds_call_results() {
+        let f = ok("qfhdl 0.1; module M(){let b = Teleport(a);}");
+        let StmtKind::Let {
+            value: LetValue::Call(c),
+            ..
+        } = first_stmt(&f)
+        else {
+            panic!("expected a call binding")
+        };
+        assert_eq!(c.callee.name, "Teleport");
+        assert!(c.generic_args.is_empty() && !c.adjoint);
+        assert_eq!(c.args.len(), 1);
+
+        let f = ok("qfhdl 0.1; module M(){let r = Ghz<3, K>();}");
+        let StmtKind::Let {
+            value: LetValue::Call(c),
+            ..
+        } = first_stmt(&f)
+        else {
+            panic!("expected a call binding")
+        };
+        assert_eq!(c.generic_args.len(), 2);
+        assert!(c.args.is_empty());
+    }
+
+    #[test]
+    fn comparisons_after_let_stay_expressions() {
+        for src in [
+            "qfhdl 0.1; module M(){let c = n < 3;}",
+            "qfhdl 0.1; module M(){let c = n < k;}",
+            "qfhdl 0.1; module M(){let c = (n) < (3);}",
+        ] {
+            let f = ok(src);
+            assert!(
+                matches!(
+                    first_stmt(&f),
+                    StmtKind::Let {
+                        value: LetValue::Expr(_),
+                        ..
+                    }
+                ),
+                "{src}"
+            );
+        }
+        // Neither a call nor an expression: comparisons do not chain.
+        errs("qfhdl 0.1; module M(){let c = n < 3 > 1;}");
+        errs("qfhdl 0.1; module M(){let c = G<3>(q + 1);}");
+    }
+
+    #[test]
+    fn statement_calls_take_generic_arguments() {
+        let f = ok("qfhdl 0.1; module M(){Ghz<3>(q); adjoint U(a, b);}");
+        let StmtKind::Call(c) = first_stmt(&f) else {
+            panic!("expected a call")
+        };
+        assert!(matches!(
+            c.generic_args[..],
+            [GenericArg::Int(IntLit { value: 3, .. })]
+        ));
+        errs("qfhdl 0.1; module M(){Ghz<>(q);}");
+        errs("qfhdl 0.1; module M(){let r = adjoint U(q);}");
     }
 
     #[test]

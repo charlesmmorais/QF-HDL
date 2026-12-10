@@ -129,6 +129,30 @@ fn teleport_preserves_entanglement_with_a_reference() {
     assert!(eq.detail.contains("1 reference"), "{}", eq.detail);
 }
 
+/// A module that calls `Teleport` and binds its result is inlined before
+/// synthesis; the plan of the caller verifies against the same reference
+/// (revision 5: calls to modules with a result).
+#[test]
+fn caller_of_teleport_verifies_through_the_inlined_call() {
+    let relay = "module Relay(in qubit msg) -> qubit {
+        let far = Teleport(msg);
+        return far;
+    }";
+    let (s, f) = synth(
+        &[TELEPORT, relay, TINY, "deploy Relay on TinyLine { }"],
+        &Options::default(),
+    );
+    let o = check(&s, &f);
+    assert!(o.is_verified(), "{:#?}", o.report().checks);
+    let eq = o
+        .report()
+        .checks
+        .iter()
+        .find(|c| c.name == "instrument equivalence")
+        .unwrap();
+    assert!(eq.detail.contains("1 reference"), "{}", eq.detail);
+}
+
 /// Remove the conditional Z correction of teleportation. Every measurement
 /// distribution is unchanged, but the output qubit is wrong for |+⟩-like
 /// inputs; the Choi check catches it.

@@ -60,6 +60,10 @@ As contagens são amostradas com semente fixa: repetir dá o mesmo resultado, e 
 
 `qf circuit ARQUIVO` mostra o circuito elaborado: laços desenrolados, chamadas expandidas e realimentação clássica mantida como `if`.
 
+Módulos se compõem. Um módulo que declara resultado é chamado com `let`, e um módulo genérico é instanciado no ponto de chamada: `let far = Teleport(msg);`, `Spread<3>(q);`.
+Um argumento `in` é consumido pela chamada, e o qubit devolvido pertence ao chamador, que deve liberá-lo.
+`examples/teleport-relay.qfhdl` encadeia dois teleportes; execute-o com `qf run examples/teleport-relay.qfhdl --module Relay`.
+
 ## 4. Descrever o hardware e o contrato
 
 Um `fabric` declara o que o alvo oferece; um `deploy` diz o que você exige:

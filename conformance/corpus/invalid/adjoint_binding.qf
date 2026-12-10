@@ -1,0 +1,3 @@
+// Unitary blocks return nothing, so `adjoint` cannot appear in a binding.
+qfhdl 0.1;
+module M() { qubit q; let r = adjoint U(q); }
