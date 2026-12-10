@@ -431,7 +431,7 @@
       {
         "label": "qubits",
         "kind": "metric",
-        "detail": "peak number of occupied sites, including auxiliaries"
+        "detail": "peak number of sites holding state at once, auxiliaries included; a site holds state from its first use (or the start, if a qubit is placed there) to its last use (or the end, if a qubit remains there)"
       },
       {
         "label": "latency",
@@ -451,7 +451,7 @@
       {
         "label": "risk",
         "kind": "metric",
-        "detail": "Σ −ln(1 − eᵢ) under independent errors; a proxy, not observed fidelity"
+        "detail": "Σ −ln(1 − eᵢ) under independent errors, unknown unless every operation used has a declared error rate; a proxy, not observed fidelity"
       },
       {
         "label": "preserve_layout",
@@ -2466,24 +2466,42 @@
           "detail": "6 slots, no site overlaps (unit durations)"
         },
         {
+          "name": "depth",
+          "status": "pass",
+          "detail": "4 layers with unit durations"
+        },
+        {
+          "name": "occupancy",
+          "status": "pass",
+          "detail": "at most 3 sites hold state at once"
+        },
+        {
+          "name": "risk",
+          "status": "pass",
+          "detail": "unknown: no declared error rate for cx, h, measure"
+        },
+        {
           "name": "instrument equivalence",
           "status": "pass",
           "detail": "2 logical branches compared with 0 reference qubit(s) entangled with the inputs"
         }
       ],
       "recomputed": {
+        "qubits": 3,
         "two_qubit_gates": 2,
         "gates": 3,
         "configures": 0,
+        "depth": 4,
         "latency": null,
+        "risk": null,
         "preserve_layout": true
       },
       "requirements": [],
       "assumptions": [
-        "ideal operations (no noise); equivalence is exact up to 1e-9 in the Choi representation",
+        "ideal operations (no noise); equivalence is numerical (FP64), with absolute tolerance 1e-9 on branch probabilities and conditional Choi states",
         "fabric sites not holding a qubit start in |0⟩"
       ],
-      "method": "independent re-check: structure, resources and timing recomputed from the physical plan; semantic equivalence by exact branch enumeration on the Choi state (inputs entangled with references)"
+      "method": "independent re-check: structure, timing and every contract metric except `swaps` recomputed from the physical plan and the fabric; numerical equivalence check by enumeration of every measurement branch on the Choi state (inputs entangled with references), within the declared resource limits and floating-point tolerance"
     },
     "qfc": {
       "tool": {
@@ -2945,24 +2963,42 @@
             "detail": "6 slots, no site overlaps (unit durations)"
           },
           {
+            "name": "depth",
+            "status": "pass",
+            "detail": "4 layers with unit durations"
+          },
+          {
+            "name": "occupancy",
+            "status": "pass",
+            "detail": "at most 3 sites hold state at once"
+          },
+          {
+            "name": "risk",
+            "status": "pass",
+            "detail": "unknown: no declared error rate for cx, h, measure"
+          },
+          {
             "name": "instrument equivalence",
             "status": "pass",
             "detail": "2 logical branches compared with 0 reference qubit(s) entangled with the inputs"
           }
         ],
         "recomputed": {
+          "qubits": 3,
           "two_qubit_gates": 2,
           "gates": 3,
           "configures": 0,
+          "depth": 4,
           "latency": null,
+          "risk": null,
           "preserve_layout": true
         },
         "requirements": [],
         "assumptions": [
-          "ideal operations (no noise); equivalence is exact up to 1e-9 in the Choi representation",
+          "ideal operations (no noise); equivalence is numerical (FP64), with absolute tolerance 1e-9 on branch probabilities and conditional Choi states",
           "fabric sites not holding a qubit start in |0⟩"
         ],
-        "method": "independent re-check: structure, resources and timing recomputed from the physical plan; semantic equivalence by exact branch enumeration on the Choi state (inputs entangled with references)"
+        "method": "independent re-check: structure, timing and every contract metric except `swaps` recomputed from the physical plan and the fabric; numerical equivalence check by enumeration of every measurement branch on the Choi state (inputs entangled with references), within the declared resource limits and floating-point tolerance"
       },
       "schema": "qf.qfc.v1",
       "hash": {
@@ -2970,7 +3006,7 @@
         "canonicalization": "rfc8785",
         "domain": "qf.qfc.v1",
         "excludes": "hash",
-        "value": "1f7e013dfc14605f8ff35387ce1cd9e8d20b5721e777db1a79c0f2ca0b3f4194"
+        "value": "195ef6779ac44b0ba1c2c4c942c5b7e3ba1a2ae515073dc18f7d7ca15716591c"
       }
     }
   },

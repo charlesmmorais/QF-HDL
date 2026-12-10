@@ -8,15 +8,21 @@
 //! * **structure** — native operations only, two-qubit operations on edges
 //!   that are active at that point, reconfiguration only of declared couplers,
 //!   `place` directives respected, consistent site maps;
-//! * **resources** — gate counts and layout preservation recomputed, the
-//!   schedule re-timed from the fabric's durations without site overlaps;
-//! * **contract** — every `require` re-evaluated on the recomputed metrics;
+//! * **resources** — every metric the contract can name is recomputed from
+//!   the physical plan and the fabric (gate counts, layout preservation,
+//!   site occupancy, depth, latency, risk) and compared with the plan's
+//!   claim; the schedule is re-timed without site overlaps. `swaps` cannot be
+//!   attributed from the physical plan, so the verifier treats it as unknown;
+//! * **contract** — every `require` re-evaluated on the recomputed metrics,
+//!   never on a value taken from the compiler;
 //! * **semantics** — logical and physical circuits compared as quantum
 //!   instruments: every input qubit is maximally entangled with a reference
-//!   (Choi state), every measurement branch is enumerated exactly, and for
-//!   each logical outcome the unnormalized state of outputs and references
-//!   must agree. This preserves correlations with external systems, which
-//!   comparing distributions alone would not.
+//!   (Choi state), every measurement branch is enumerated, and for each
+//!   logical outcome the unnormalized state of outputs and references must
+//!   agree within a declared floating-point tolerance. Comparing these
+//!   states preserves correlations with external systems, which comparing
+//!   distributions alone would not. It is a numerical check within resource
+//!   limits, not a symbolic proof.
 //!
 //! [`VerifiedPlan`] can be constructed only here, and only when every check
 //! passes and every hard constraint is decided true.
@@ -74,13 +80,18 @@ pub struct Report {
     pub method: String,
 }
 
-/// Metrics the verifier recomputes on its own.
+/// Metrics the verifier recomputes on its own. `swaps` is absent on purpose:
+/// routing SWAPs cannot be told apart from program SWAPs, or recounted after
+/// decomposition and simplification, using the physical plan alone.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RecomputedMetrics {
+    pub qubits: u32,
     pub two_qubit_gates: u32,
     pub gates: u32,
     pub configures: u32,
+    pub depth: u32,
     pub latency: Option<u64>,
+    pub risk: Option<f64>,
     pub preserve_layout: bool,
 }
 
@@ -200,7 +211,7 @@ pub fn verify(
             Err("preserve_layout claim does not match the site maps".into())
         },
     );
-    let latency = retime(phys, fabric);
+    let latency = critical_path(phys, &|k| duration_of(k, fabric));
     match &latency {
         Ok(Some(t)) if Some(*t) == claimed.latency => {
             checks.push("timing", Ok(format!("critical path re-timed at {t} ps")))
@@ -228,14 +239,67 @@ pub fn verify(
     }
     checks.push("schedule", schedule_consistency(plan, fabric));
 
+    let depth = critical_path(phys, &|k| {
+        Ok(Some(u64::from(!matches!(k, OpKind::Discard { .. }))))
+    })
+    .ok()
+    .flatten()
+    .map_or(u32::MAX, |d| u32::try_from(d).unwrap_or(u32::MAX));
+    checks.push(
+        "depth",
+        if depth == claimed.depth {
+            Ok(format!("{depth} layers with unit durations"))
+        } else {
+            Err(format!(
+                "plan claims depth {}, recount gives {depth}",
+                claimed.depth
+            ))
+        },
+    );
+    let qubits = match &maps {
+        Ok((initial, fin)) => live_sites(phys, initial, fin),
+        // Without valid maps, occupancy is bounded by the register.
+        Err(_) => fabric.sites,
+    };
+    checks.push(
+        "occupancy",
+        if qubits == claimed.qubits {
+            Ok(format!("at most {qubits} sites hold state at once"))
+        } else {
+            Err(format!(
+                "plan claims {} sites at peak, recount gives {qubits}",
+                claimed.qubits
+            ))
+        },
+    );
+    // The relative tolerance absorbs only a different summation order.
+    let (risk, unrated) = error_proxy(phys, fabric);
+    checks.push(
+        "risk",
+        match (risk, claimed.risk) {
+            (Some(r), Some(c)) if (r - c).abs() <= 1e-12 * r.abs().max(1.0) => {
+                Ok(format!("Σ −ln(1 − e) = {r:.6e}"))
+            }
+            (None, None) => Ok(format!(
+                "unknown: no declared error rate for {}",
+                unrated.join(", ")
+            )),
+            (r, c) => Err(format!("plan claims risk {c:?}, recomputation gives {r:?}")),
+        },
+    );
+
     // ── contract ────────────────────────────────────────────────────────────
+    // Every metric comes from the recomputation above; none from the plan.
     let recomputed = Metrics {
-        two_qubit_gates: two,
-        gates,
-        configures,
-        preserve_layout,
+        qubits,
         latency: latency.clone().ok().flatten(),
-        ..claimed.clone()
+        two_qubit_gates: two,
+        depth,
+        risk,
+        preserve_layout,
+        gates,
+        swaps: None,
+        configures,
     };
     let requirements = contract.evaluate(&recomputed);
     for r in &requirements {
@@ -254,8 +318,10 @@ pub fn verify(
 
     // ── semantics ───────────────────────────────────────────────────────────
     let mut assumptions = vec![
-        "ideal operations (no noise); equivalence is exact up to 1e-9 in the Choi representation"
-            .to_owned(),
+        format!(
+            "ideal operations (no noise); equivalence is numerical (FP64), with absolute tolerance {:e} on branch probabilities and conditional Choi states",
+            equivalence::TOL
+        ),
         "fabric sites not holding a qubit start in |0⟩".to_owned(),
     ];
     match &maps {
@@ -287,16 +353,21 @@ pub fn verify(
         verdict,
         checks: checks.0,
         recomputed: RecomputedMetrics {
+            qubits,
             two_qubit_gates: two,
             gates,
             configures,
+            depth,
             latency: recomputed.latency,
+            risk,
             preserve_layout,
         },
         requirements,
         assumptions,
-        method: "independent re-check: structure, resources and timing recomputed from the physical plan; \
-                 semantic equivalence by exact branch enumeration on the Choi state (inputs entangled with references)"
+        method: "independent re-check: structure, timing and every contract metric except `swaps` \
+                 recomputed from the physical plan and the fabric; numerical equivalence check by \
+                 enumeration of every measurement branch on the Choi state (inputs entangled with \
+                 references), within the declared resource limits and floating-point tolerance"
             .into(),
     };
     match verdict {
@@ -503,8 +574,13 @@ fn duration_of(op: &OpKind, fabric: &Fabric) -> Result<Option<u64>, String> {
     Ok(fabric.duration(cap))
 }
 
-/// Independent re-timing: resource-constrained ASAP over sites and bits.
-fn retime(c: &Circuit, fabric: &Fabric) -> Result<Option<u64>, String> {
+/// Duration of one operation; `None` = unknown.
+type Duration<'a> = dyn Fn(&OpKind) -> Result<Option<u64>, String> + 'a;
+
+/// Independent critical path: resource-constrained ASAP over sites and bits.
+/// With the fabric's durations it re-times the plan; with unit durations it
+/// gives the depth.
+fn critical_path(c: &Circuit, dur: &Duration<'_>) -> Result<Option<u64>, String> {
     fn sites(op: &Op, out: &mut Vec<u32>) {
         match &op.kind {
             OpKind::If {
@@ -515,7 +591,7 @@ fn retime(c: &Circuit, fabric: &Fabric) -> Result<Option<u64>, String> {
     }
     fn go(
         ops: &[Op],
-        f: &Fabric,
+        dur: &Duration<'_>,
         free: &mut BTreeMap<u32, u64>,
         bits: &mut BTreeMap<u32, u64>,
         floor: u64,
@@ -544,7 +620,7 @@ fn retime(c: &Circuit, fabric: &Fabric) -> Result<Option<u64>, String> {
                             fr.insert(*q, start);
                         }
                         let mut bs = bits.clone();
-                        let Some(e) = go(block, f, &mut fr, &mut bs, start)? else {
+                        let Some(e) = go(block, dur, &mut fr, &mut bs, start)? else {
                             return Ok(None);
                         };
                         best = best.max(e);
@@ -555,7 +631,7 @@ fn retime(c: &Circuit, fabric: &Fabric) -> Result<Option<u64>, String> {
                     best
                 }
                 k => {
-                    let Some(d) = duration_of(k, f)? else {
+                    let Some(d) = dur(k)? else {
                         return Ok(None);
                     };
                     let qs = k.qubits();
@@ -580,13 +656,93 @@ fn retime(c: &Circuit, fabric: &Fabric) -> Result<Option<u64>, String> {
         }
         Ok(Some(end))
     }
-    go(
-        &c.ops,
-        fabric,
-        &mut BTreeMap::new(),
-        &mut BTreeMap::new(),
-        0,
-    )
+    go(&c.ops, dur, &mut BTreeMap::new(), &mut BTreeMap::new(), 0)
+}
+
+/// Peak number of sites holding state at once, recounted from the plan.
+///
+/// A site holds state over `[first use, last use]`, extended to the start
+/// when `initial` places a qubit on it and to the end when `fin` leaves one
+/// there (unless its last use discards it). Reconfiguration is not a use.
+/// Sites touched inside an `if` are used at the position of the `if`.
+fn live_sites(c: &Circuit, initial: &[u32], fin: &[u32]) -> u32 {
+    fn touch(op: &Op, out: &mut Vec<u32>) {
+        match &op.kind {
+            OpKind::If {
+                then_ops, else_ops, ..
+            } => {
+                for o in then_ops.iter().chain(else_ops) {
+                    touch(o, out);
+                }
+            }
+            OpKind::Configure { .. } => {}
+            k => out.extend(k.qubits()),
+        }
+    }
+    let end = c.ops.len() + 1;
+    let mut first: BTreeMap<u32, usize> = initial.iter().map(|s| (*s, 0)).collect();
+    let mut last: BTreeMap<u32, (usize, bool)> = initial.iter().map(|s| (*s, (0, false))).collect();
+    for (i, op) in c.ops.iter().enumerate() {
+        let mut sites = Vec::new();
+        touch(op, &mut sites);
+        let discards = matches!(op.kind, OpKind::Discard { .. });
+        for s in sites {
+            first.entry(s).or_insert(i + 1);
+            last.insert(s, (i + 1, discards));
+        }
+    }
+    for s in fin {
+        if matches!(last.get(s), Some((_, false))) {
+            last.insert(*s, (end, false));
+        }
+    }
+    // Sweep: +1 where an interval opens, −1 just after it closes.
+    let mut events: Vec<(usize, i32)> = Vec::new();
+    for (s, a) in &first {
+        let (b, _) = last[s];
+        events.push((*a, 1));
+        events.push((b + 1, -1));
+    }
+    events.sort_unstable_by_key(|(t, d)| (*t, *d));
+    let (mut live, mut peak) = (0i32, 0i32);
+    for (_, d) in events {
+        live += d;
+        peak = peak.max(live);
+    }
+    u32::try_from(peak).unwrap_or(0)
+}
+
+/// The risk proxy Σ −ln(1 − e) recomputed from the fabric's error rates over
+/// every operation (both branches of an `if`). Unknown unless every
+/// capability used has a declared rate; the second value lists those without.
+fn error_proxy(c: &Circuit, fabric: &Fabric) -> (Option<f64>, Vec<String>) {
+    fn go(ops: &[Op], fabric: &Fabric, sum: &mut f64, unrated: &mut Vec<String>) {
+        for op in ops {
+            let cap = match &op.kind {
+                OpKind::If {
+                    then_ops, else_ops, ..
+                } => {
+                    go(then_ops, fabric, sum, unrated);
+                    go(else_ops, fabric, sum, unrated);
+                    continue;
+                }
+                OpKind::Discard { .. } => continue,
+                OpKind::Gate { gate, .. } => gate.capability(),
+                OpKind::Measure { .. } => MEASURE,
+                OpKind::Reset { .. } => RESET,
+                OpKind::Configure { .. } => CONFIGURE,
+            };
+            match fabric.error(cap) {
+                Some(e) => *sum += -(1.0 - e).ln(),
+                None if !unrated.iter().any(|u| u == cap) => unrated.push(cap.to_owned()),
+                None => {}
+            }
+        }
+    }
+    let (mut sum, mut unrated) = (0.0, Vec::new());
+    go(&c.ops, fabric, &mut sum, &mut unrated);
+    unrated.sort_unstable();
+    (unrated.is_empty().then_some(sum), unrated)
 }
 
 fn schedule_consistency(plan: &Plan, fabric: &Fabric) -> Result<String, String> {

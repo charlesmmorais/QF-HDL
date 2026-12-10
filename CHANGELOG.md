@@ -6,9 +6,24 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ## [Unreleased]
 
+Manuscript revision 7 records the corrections below. Two independent analyses of revision 6 found them in the code; the EBNF is unchanged and valid programs keep their meaning.
+
 ### Added
 
 - **Reference manual** (`docs/manual/`), in Portuguese and English: lexical structure, files and version, types and expressions, modules and calls, `unitary` and `adjoint`, gates with their matrices, measurement and control, linear ownership and effects, fabrics, OpenQASM import and logical export, the `qf` command-line reference, a diagnostics appendix and a glossary. Chapters on deployments and contracts, synthesis results, the verifier, QFC evidence and implementation limits are in preparation. `crates/qf-cli/tests/manual.rs` runs every example and command against the tools, requires identical code blocks in both languages, checks that grammar excerpts come from manuscript §11, that the diagnostics appendix lists the catalog, that the CLI chapter shows the help of every subcommand, and that links and anchors resolve. The tutorial and the manual share one test harness (`crates/qf-cli/tests/support/`), which gains an opt-in `QF_DOCS_BLESS=1` mode to rewrite outputs after intentional changes.
+
+### Fixed
+
+- **The verifier no longer takes metrics from the compiler.** It inherited `qubits`, `depth`, `risk` and `swaps` from the plan under check and evaluated `require` on them, so a wrong claim could pass as `verified`. It now recomputes every metric a contract can name from the physical plan and the fabric, refutes a plan whose claim differs (new checks `depth`, `occupancy` and `risk`), and evaluates requirements only on recomputed values. `swaps` cannot be attributed from the physical plan, so for the verifier it is unknown and `require swaps` is inconclusive.
+- **`risk` is no longer a partial sum.** It counted only operations with a declared `error` rate, so a plan could meet `require risk` without counting its noisiest gate. It is now unknown unless every operation the plan uses has a rate, and `require risk` is then W4002 (inconclusive), as for `latency` (§7.2). Tutorial lesson 10 declares a rate for every operation, so its `risk` values now cover the whole plan.
+- **Physical OpenQASM 3 export respects the verdict.** A plan the verifier refuted is no longer exported (`ApiError::Refuted`); an inconclusive one is exported marked `NOT VERIFIED` in the text and in the translation report; a verified one says so in a comment.
+- **Elaboration is bounded.** Unrolling loops and inlining calls stops with the new error E1020 after 1,048,576 steps. Before, a short source such as two nested loops over 10⁵ could hang `qf check`, the language server or the MCP server.
+
+### Changed
+
+- **`qubits` has a precise definition**: the peak number of sites holding state at once, where a site holds state from its first to its last use (or from the start / to the end when a qubit is placed there). Both the compiler and the verifier compute it from the physical plan. It is conservative, so some candidates report more sites than before (for example a `swap-restored` route counts the sites it must restore); no selected plan of the examples or lessons changed.
+- **JSON:** `metrics.swaps` may be `null` (unknown), and the verification report's `recomputed` object gains `qubits`, `depth` and `risk`. The report schema stays `qf.verify.v1`, since the change only adds fields.
+- **Terminology:** the verifier's report and the manuscript describe equivalence as a numerical check by branch enumeration within declared resource limits and an FP64 tolerance of 10⁻⁹, not as exact equivalence.
 
 ## [0.1.0] - 2026-12-10
 

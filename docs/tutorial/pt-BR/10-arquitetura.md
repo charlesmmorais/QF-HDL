@@ -54,7 +54,12 @@ fabric Line5 {
     duration cx = 100ns;
     duration measure = 800ns;
     duration reset = 500ns;
+    error h = 0.001;
+    error x = 0.001;
+    error z = 0.001;
     error cx = 0.01;
+    error measure = 0.02;
+    error reset = 0.01;
 }
 
 // Uma estrela: um sítio central ligado a todos os outros, ao preço de um CX mais lento.
@@ -71,7 +76,12 @@ fabric Star5 {
     duration cx = 150ns;
     duration measure = 800ns;
     duration reset = 500ns;
+    error h = 0.001;
+    error x = 0.001;
+    error z = 0.001;
     error cx = 0.015;
+    error measure = 0.02;
+    error reset = 0.01;
 }
 
 deploy Fan<5> on Line5 {
@@ -102,7 +112,7 @@ deploy Chain<5> on Star5 {
 Novidades:
 
 - Um arquivo pode ter vários módulos, malhas e implantações. `--deploy Módulo@Malha` escolhe qual compilar.
-- `error cx = 0.01` declara a probabilidade de erro de cada `cx`, que alimenta a métrica `risk`. Os valores são ilustrativos.
+- `error cx = 0.01` declara a probabilidade de erro de cada `cx`; com as demais linhas `error`, alimenta a métrica `risk`. Toda operação usada pelo plano precisa de uma taxa: se faltar alguma, `risk` fica desconhecida em vez de ser calculada com as outras, e um `require risk` não pode ser decidido. Os valores são ilustrativos.
 - Nenhum `place`: o compilador escolhe livremente o posicionamento entre as 5! = 120 possibilidades.
 
 ## Os dois circuitos são equivalentes
@@ -134,7 +144,7 @@ $ qf build architecture.qfhdl --deploy Fan@Line5 --no-qfc
 Fan@Line5  best found, not proven optimal — best of all 120 placements × 4 policies; optimality beyond these strategies is not claimed
   policy      bridge
   placement   q[0]→2  q[1]→1  q[2]→0  q[3]→3  q[4]→4
-  metrics     qubits 5 · two-qubit gates 6 · depth 5 · latency 1.2 µs · risk 0.0603
+  metrics     qubits 5 · two-qubit gates 6 · depth 5 · latency 1.2 µs · risk 0.1623
   strategies
     line 8   direct          sites 2 and 1 are adjacent
     line 8   bridge          4-CX bridge over 2 hops; sites [1] restored for any state
@@ -142,12 +152,12 @@ Fan@Line5  best found, not proven optimal — best of all 120 placements × 4 po
     line 8   bridge          4-CX bridge over 2 hops; sites [3] restored for any state
   require     ✔ latency <= 3us
   explored    480 candidates (120 placements × 4 policies), exhaustive; Pareto set 1
-  verifier    verified (11 independent checks)
+  verifier    verified (14 independent checks)
 $ qf build architecture.qfhdl --deploy Fan@Star5 --no-qfc
 Fan@Star5  optimal (two_qubit_gates = 4; gate-by-gate synthesis: each logical CX/CZ needs at least one native two-qubit gate)
   policy      swap
   placement   q[0]→0  q[1]→1  q[2]→2  q[3]→3  q[4]→4
-  metrics     qubits 5 · two-qubit gates 4 · depth 6 · latency 1.45 µs · risk 0.0605
+  metrics     qubits 5 · two-qubit gates 4 · depth 6 · latency 1.45 µs · risk 0.1625
   strategies
     line 8   direct          sites 0 and 1 are adjacent
     line 8   direct          sites 0 and 2 are adjacent
@@ -155,12 +165,12 @@ Fan@Star5  optimal (two_qubit_gates = 4; gate-by-gate synthesis: each logical CX
     line 8   direct          sites 0 and 4 are adjacent
   require     ✔ latency <= 3us
   explored    480 candidates (120 placements × 4 policies), exhaustive; Pareto set 1
-  verifier    verified (11 independent checks)
+  verifier    verified (14 independent checks)
 $ qf build architecture.qfhdl --deploy Chain@Line5 --no-qfc
 Chain@Line5  optimal (two_qubit_gates = 4; gate-by-gate synthesis: each logical CX/CZ needs at least one native two-qubit gate)
   policy      swap
   placement   q[0]→0  q[1]→1  q[2]→2  q[3]→3  q[4]→4
-  metrics     qubits 5 · two-qubit gates 4 · depth 6 · latency 1.25 µs · risk 0.0402
+  metrics     qubits 5 · two-qubit gates 4 · depth 6 · latency 1.25 µs · risk 0.1422
   strategies
     line 18  direct          sites 0 and 1 are adjacent
     line 18  direct          sites 1 and 2 are adjacent
@@ -168,12 +178,12 @@ Chain@Line5  optimal (two_qubit_gates = 4; gate-by-gate synthesis: each logical 
     line 18  direct          sites 3 and 4 are adjacent
   require     ✔ latency <= 3us
   explored    480 candidates (120 placements × 4 policies), exhaustive; Pareto set 1
-  verifier    verified (11 independent checks)
+  verifier    verified (14 independent checks)
 $ qf build architecture.qfhdl --deploy Chain@Star5 --no-qfc
 Chain@Star5  best found, not proven optimal — best of all 120 placements × 4 policies; optimality beyond these strategies is not claimed
   policy      swap
   placement   q[0]→1  q[1]→0  q[2]→2  q[3]→3  q[4]→4
-  metrics     qubits 5 · two-qubit gates 10 · depth 12 · latency 2.35 µs · risk 0.1511 · swaps 2
+  metrics     qubits 5 · two-qubit gates 10 · depth 12 · latency 2.35 µs · risk 0.2532 · swaps 2
   strategies
     line 18  direct          sites 1 and 0 are adjacent
     line 18  direct          sites 0 and 2 are adjacent
@@ -181,23 +191,23 @@ Chain@Star5  best found, not proven optimal — best of all 120 placements × 4 
     line 18  swap            1 SWAP(s); final layout free
   require     ✔ latency <= 3us
   explored    480 candidates (120 placements × 4 policies), exhaustive; Pareto set 1
-  verifier    verified (11 independent checks)
+  verifier    verified (14 independent checks)
 ```
 
 Resumindo:
 
 | Circuito | Malha | Portas de 2 qubits | Latência | `risk` | Qualidade |
 |---|---|---|---|---|---|
-| Leque | Linha | 6 | 1,20 µs | 0,0603 | melhor encontrado |
-| Leque | Estrela | 4 | 1,45 µs | 0,0605 | ótimo (no escopo) |
-| Corrente | Linha | 4 | 1,25 µs | 0,0402 | ótimo (no escopo) |
-| Corrente | Estrela | 10 | 2,35 µs | 0,1511 | melhor encontrado |
+| Leque | Linha | 6 | 1,20 µs | 0,1623 | melhor encontrado |
+| Leque | Estrela | 4 | 1,45 µs | 0,1625 | ótimo (no escopo) |
+| Corrente | Linha | 4 | 1,25 µs | 0,1422 | ótimo (no escopo) |
+| Corrente | Estrela | 10 | 2,35 µs | 0,2532 | melhor encontrado |
 
 O que a tabela ensina:
 
 - **Não há arquitetura melhor em abstrato.** O leque combina com a estrela (todos os `cx` partem do centro); a corrente combina com a linha (cada `cx` liga vizinhos). Trocando os pares, o custo dispara: a corrente na estrela precisa de 10 portas de dois qubits.
 - **Menos portas não significa mais rápido.** O leque na linha usa 6 portas, mas termina antes do leque na estrela, que usa 4: as pontes trabalham em paralelo, e o `cx` da linha é mais rápido.
-- **O risco resume os erros declarados.** `risk` é Σ −ln(1 − eᵢ) sobre as operações com erro declarado (manuscrito §7.2); a probabilidade de nenhuma falha, sob a hipótese de erros independentes, é e^(−risk). Para a corrente na linha, e^(−0,0402) ≈ 96,1%. É um indicador do modelo, não uma fidelidade medida.
+- **O risco resume os erros declarados.** `risk` é Σ −ln(1 − eᵢ) sobre todas as operações do plano, cada uma com seu erro declarado (manuscrito §7.2); a probabilidade de nenhuma falha, sob a hipótese de erros independentes, é e^(−risk). Para a corrente na linha, e^(−0,1422) ≈ 86,7%. É um indicador do modelo, não uma fidelidade medida.
 
 ## Levar o resultado para outras ferramentas
 
@@ -243,9 +253,9 @@ Acrescente `require two_qubit_gates <= 4;` logo depois de `deploy Fan<5> on Line
 ```console fails
 $ qf build architecture.qfhdl --deploy Fan@Line5 --no-qfc
 error[E4006]: no plan satisfies the hard constraints in the explored space
-  --> architecture.qfhdl:59:5
+  --> architecture.qfhdl:69:5
    |
-59 |     require two_qubit_gates <= 4;
+69 |     require two_qubit_gates <= 4;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not met by the closest candidate
    = note: explored all 120 placements × 4 policies; the closest candidate violates `two_qubit_gates <= 4`
    = note: other strategies (movement, teleportation) are outside the current engine; this is not a proof of infeasibility

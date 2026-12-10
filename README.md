@@ -77,7 +77,7 @@ Bell@AdaptiveLine  optimal (two_qubit_gates = 1; gate-by-gate synthesis: each lo
     line 9   coupler         coupler 0<->3 switched on
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 
 $ qf verify examples/bell-adaptive.qfc --source examples/bell-adaptive.qfhdl
 reproduced: byte-identical QFC regenerated from the source
@@ -92,7 +92,7 @@ It also says *in what sense* the plan is optimal, rather than claiming global op
 |---|---|
 | **`qf` CLI** | `check`, `circuit`, `run`, `build`, `verify`, `explain`, `oracle`, `import`, `export`. Every command has a versioned `--json` output. |
 | **Simulator** | Statevector, density matrix, exact branch enumeration for mid-circuit measurement and feedback, seeded sampling. |
-| **Synthesis + verification** | Exhaustive placement search (up to 5 040 per policy), lexicographic objectives with a deterministic tie-break, an independent 12-check verifier, and QFC sealing and reproduction. |
+| **Synthesis + verification** | Exhaustive placement search (up to 5 040 per policy), lexicographic objectives with a deterministic tie-break, an independent verifier that recounts every contract metric it can and checks equivalence numerically (15 checks), and QFC sealing and reproduction. A refuted plan is never exported. |
 | **OpenQASM 3** | Import (3 and 2) and export of logical or physical plans, with an explicit report of what could not be translated. |
 | **MCP server** | `qf mcp`: 9 read-only tools for AI agents (source in, structured results out; no file or shell access). |
 | **LSP server** | `qf lsp`: diagnostics with quick fixes, hover, completion, go to definition. |

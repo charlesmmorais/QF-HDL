@@ -332,7 +332,7 @@
       {
         "label": "qubits",
         "kind": "metric",
-        "detail": "peak number of occupied sites, including auxiliaries"
+        "detail": "peak number of sites holding state at once, auxiliaries included; a site holds state from its first use (or the start, if a qubit is placed there) to its last use (or the end, if a qubit remains there)"
       },
       {
         "label": "latency",
@@ -352,7 +352,7 @@
       {
         "label": "risk",
         "kind": "metric",
-        "detail": "Σ −ln(1 − eᵢ) under independent errors; a proxy, not observed fidelity"
+        "detail": "Σ −ln(1 − eᵢ) under independent errors, unknown unless every operation used has a declared error rate; a proxy, not observed fidelity"
       },
       {
         "label": "preserve_layout",

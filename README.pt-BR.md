@@ -45,7 +45,7 @@ Bell@AdaptiveLine  optimal (two_qubit_gates = 1; gate-by-gate synthesis: each lo
     line 9   coupler         coupler 0<->3 switched on
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 ```
 
 Aqui o compilador ligou o acoplador de longo alcance em vez de rotear por SWAPs.
@@ -58,7 +58,7 @@ O programa completo está em [`examples/bell-adaptive.qfhdl`](examples/bell-adap
 |---|---|
 | **CLI `qf`** | `check`, `circuit`, `run`, `build`, `verify`, `explain`, `oracle`, `import`, `export`. Todo comando tem saída `--json` versionada. |
 | **Simulador** | Vetor de estado, matriz densidade, enumeração exata de ramos para medição no meio do circuito e realimentação, amostragem com semente. |
-| **Síntese + verificação** | Busca exaustiva de posicionamentos (até 5 040 por política), objetivos lexicográficos com desempate determinístico, verificador independente com 12 checagens, selagem e reprodução do QFC. |
+| **Síntese + verificação** | Busca exaustiva de posicionamentos (até 5 040 por política), objetivos lexicográficos com desempate determinístico, verificador independente que reconta cada métrica de contrato que pode e confere a equivalência numericamente (15 checagens), selagem e reprodução do QFC. Plano refutado nunca é exportado. |
 | **OpenQASM 3** | Importação (3 e 2) e exportação de planos lógicos ou físicos, com relatório explícito do que não pôde ser traduzido. |
 | **Servidor MCP** | `qf mcp`: 9 ferramentas somente leitura para agentes de IA (recebem código, devolvem resultados estruturados; sem acesso a arquivos ou shell). |
 | **Servidor LSP** | `qf lsp`: diagnósticos com correções rápidas, hover, completação, ir para a definição. |

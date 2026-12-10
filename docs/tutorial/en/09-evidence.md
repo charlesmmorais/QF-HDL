@@ -32,8 +32,8 @@ Bell@AdaptiveLine  optimal (two_qubit_gates = 1; gate-by-gate synthesis: each lo
     line 8   coupler         coupler 0<->3 switched on
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
-  wrote       contract.qfc  sha-256 82afdb7ed9692461…
+  verifier    verified (15 independent checks)
+  wrote       contract.qfc  sha-256 ea046a90b6d3aa3c…
 ```
 
 Open `contract.qfc` in an editor and look for the `plan`, `quality` and `verification` sections.
@@ -47,7 +47,7 @@ ok: contract.qfc is intact
   deploy      Bell@AdaptiveLine
   built by    qf-hdl 0.1.0
   verifier    verified
-  sha-256     82afdb7ed9692461a982db4082e1fef4dff7dd9c481e8b12ee7317875e0e69d9
+  sha-256     ea046a90b6d3aa3c0c45da8e7ab0417fdb587ce6c3678655e1c630236edb3856
 ```
 
 ## Reproduce from source
@@ -58,8 +58,8 @@ With the source at hand, `--source` recompiles everything and demands a **byte-i
 ```console
 $ qf verify contract.qfc --source contract.qfhdl
 reproduced: byte-identical QFC regenerated from the source
-  recorded    82afdb7ed9692461a982db4082e1fef4dff7dd9c481e8b12ee7317875e0e69d9
-  regenerated 82afdb7ed9692461a982db4082e1fef4dff7dd9c481e8b12ee7317875e0e69d9
+  recorded    ea046a90b6d3aa3c0c45da8e7ab0417fdb587ce6c3678655e1c630236edb3856
+  regenerated ea046a90b6d3aa3c0c45da8e7ab0417fdb587ce6c3678655e1c630236edb3856
 ```
 
 This is only possible because compilation is **deterministic**: the same source, with the same tool version, produces the same plan, in the same order, with the same numbers.
@@ -73,7 +73,7 @@ In `contract.qfc`, replace `"makespan": 1250000` with `"makespan": 1000000`:
 
 ```console fails
 $ qf verify contract.qfc
-error: QFC: hash mismatch: recorded 82afdb7ed9692461a982db4082e1fef4dff7dd9c481e8b12ee7317875e0e69d9, computed 4d9472b182b5a89513705f86c8ed617850fa12dacee2a90383f072cfa5eb276f
+error: QFC: hash mismatch: recorded ea046a90b6d3aa3c0c45da8e7ab0417fdb587ce6c3678655e1c630236edb3856, computed 667e436afaa3dbf7f04cb97535ed6e8660a01d198a749a414ba164a35ac18b2b
 ```
 
 The recorded hash does not match the content, and the change is detected.
@@ -87,7 +87,7 @@ ok: contract.qfc is intact
   deploy      Bell@AdaptiveLine
   built by    qf-hdl 0.1.0
   verifier    verified
-  sha-256     82afdb7ed9692461a982db4082e1fef4dff7dd9c481e8b12ee7317875e0e69d9
+  sha-256     ea046a90b6d3aa3c0c45da8e7ab0417fdb587ce6c3678655e1c630236edb3856
 ```
 
 > **Integrity is not authenticity.** Whoever edits the file can recompute the hash.
@@ -110,8 +110,8 @@ $ qf verify contract.qfc --source contract.qfhdl
 not reproduced: the regenerated QFC differs
   the source differs from the one recorded
   sections that differ: fabric, plan, source, verification
-  recorded    82afdb7ed9692461a982db4082e1fef4dff7dd9c481e8b12ee7317875e0e69d9
-  regenerated afcc61ffbae95c9c75dc35ab1e89e03ed375c15a082d40445f454f15740b7164
+  recorded    ea046a90b6d3aa3c0c45da8e7ab0417fdb587ce6c3678655e1c630236edb3856
+  regenerated a3655c2cd0db212449c01b37473fd8dbecba0ffd1001397892f8be84271be5d4
 ```
 
 The tool says which sections changed: the fabric (another duration), the plan (another latency), the source and the verification.

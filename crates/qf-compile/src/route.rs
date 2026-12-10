@@ -149,7 +149,6 @@ pub struct Routed {
     /// Site of each logical qubit at the end of its life (discard or end).
     pub final_sites: Vec<u32>,
     pub strategies: Vec<StrategyUse>,
-    pub peak_sites: u32,
     pub swaps: u32,
     pub assumptions: BTreeSet<String>,
 }
@@ -167,7 +166,6 @@ struct Router<'a> {
     active: ActiveSet,
     strategies: Vec<StrategyUse>,
     counter: u32,
-    peak: usize,
     swaps: u32,
     assumptions: BTreeSet<String>,
 }
@@ -199,7 +197,6 @@ pub fn route(
         active: fabric.initial_active(),
         strategies: Vec::new(),
         counter: 0,
-        peak: placement.len(),
         swaps: 0,
         assumptions: BTreeSet::new(),
     };
@@ -257,7 +254,6 @@ pub fn route(
         initial: placement.to_vec(),
         final_sites: r.end_site.iter().map(|s| s.expect("set above")).collect(),
         strategies: r.strategies,
-        peak_sites: r.peak as u32,
         swaps: r.swaps,
         assumptions: r.assumptions,
     })
@@ -316,19 +312,8 @@ impl Router<'_> {
         }
     }
 
-    /// Account for sites used by an operation (peak occupancy, auxiliaries included).
-    fn occupy(&mut self, sites: &[u32]) {
-        let occupied = self.occ.iter().filter(|o| o.is_some()).count();
-        let extra = sites
-            .iter()
-            .filter(|s| self.occ[**s as usize].is_none())
-            .count();
-        self.peak = self.peak.max(occupied + extra);
-    }
-
     /// An operation that changes the state of `sites` in a way the facts do not track.
     fn touch(&mut self, sites: &[u32]) {
-        self.occupy(sites);
         for s in sites {
             self.facts[*s as usize] = Fact::Unknown;
         }
@@ -478,7 +463,6 @@ impl Router<'_> {
     }
 
     fn emit_swap(&mut self, x: u32, y: u32, strategy: Strategy, cause: Cause, out: &mut Vec<Op>) {
-        self.occupy(&[x, y]);
         self.swap_sites(x, y);
         self.swaps += 1;
         out.push(Self::inserted(
@@ -503,7 +487,6 @@ impl Router<'_> {
         reason: &str,
         out: &mut Vec<Op>,
     ) {
-        self.occupy(&[c, t]);
         out.push(Self::inserted(
             OpKind::Gate {
                 gate: GateKind::Cx,
@@ -548,7 +531,6 @@ impl Router<'_> {
         }
         let use_couplers = self.policy.couplers && !in_branch;
         if use_couplers && self.fabric.coupler(Edge::new(sa, sb)).is_some() {
-            self.occupy(&[sa, sb]);
             self.active.set(Edge::new(sa, sb), true);
             out.push(Self::inserted(
                 OpKind::Configure {
@@ -583,7 +565,6 @@ impl Router<'_> {
                 for w in p.windows(2) {
                     let e = Edge::new(w[0], w[1]);
                     if !self.fabric.edges.contains(&e) && !self.active.contains(e) {
-                        self.occupy(&[w[0], w[1]]);
                         self.active.set(e, true);
                         out.push(Self::inserted(
                             OpKind::Configure {

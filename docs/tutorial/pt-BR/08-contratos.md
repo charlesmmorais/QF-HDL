@@ -67,7 +67,7 @@ Bell@AdaptiveLine  optimal (two_qubit_gates = 1; gate-by-gate synthesis: each lo
     line 8   coupler         coupler 0<->3 switched on
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 ```
 
 O compilador comparou 8 políticas, algumas com e outras sem reconfiguração, e escolheu ligar o acoplador.
@@ -129,7 +129,7 @@ Bell@AdaptiveLine  best found, not proven optimal — best of all 1 placements �
     line 8   clean_transfer  2 clean transfer(s) (4 CX)
   require     ✔ qubits <= 4   ✔ latency <= 2us
   explored    8 candidates (1 placement × 8 policies), exhaustive; Pareto set 2
-  verifier    verified (12 independent checks)
+  verifier    verified (15 independent checks)
 ```
 
 O compilador agora prefere a latência: em vez de pagar 300 ns para ligar o acoplador, ele leva o estado de `b` até perto de `a` por **transferências limpas**.

@@ -83,14 +83,16 @@ impl Metric {
 
     pub fn description(self) -> &'static str {
         match self {
-            Metric::Qubits => "peak number of occupied sites, including auxiliaries",
+            Metric::Qubits => {
+                "peak number of sites holding state at once, auxiliaries included; a site holds state from its first use (or the start, if a qubit is placed there) to its last use (or the end, if a qubit remains there)"
+            }
             Metric::Latency => {
                 "duration of the critical path, including preparation, operations and measurement"
             }
             Metric::TwoQubitGates => "native two-qubit gates after decomposition",
             Metric::Depth => "layers of quantum operations with unit durations",
             Metric::Risk => {
-                "Σ −ln(1 − eᵢ) under independent errors; a proxy, not observed fidelity"
+                "Σ −ln(1 − eᵢ) under independent errors, unknown unless every operation used has a declared error rate; a proxy, not observed fidelity"
             }
             Metric::PreserveLayout => "every identity ends on the site where it started",
             Metric::Gates => "all native gates after decomposition",
@@ -116,7 +118,10 @@ pub struct Metrics {
     pub risk: Option<f64>,
     pub preserve_layout: bool,
     pub gates: u32,
-    pub swaps: u32,
+    /// SWAPs the router inserted. `None` when the count cannot be attributed:
+    /// the verifier sees only the physical plan, where native decomposition and
+    /// peephole simplification may have rewritten or cancelled them.
+    pub swaps: Option<u32>,
     pub configures: u32,
 }
 
@@ -130,7 +135,7 @@ impl Metrics {
             Metric::Risk => Value::Real(self.risk?),
             Metric::PreserveLayout => Value::Bool(self.preserve_layout),
             Metric::Gates => Value::Int(i64::from(self.gates)),
-            Metric::Swaps => Value::Int(i64::from(self.swaps)),
+            Metric::Swaps => Value::Int(i64::from(self.swaps?)),
         })
     }
 
@@ -467,7 +472,12 @@ fn eval(e: &Expr, m: &Metrics) -> V {
                     "`{metric}` is unknown for this plan ({})",
                     match metric {
                         Metric::Latency => "the fabric does not give every duration the plan needs",
-                        Metric::Risk => "the fabric declares no error rates",
+                        Metric::Risk => {
+                            "the fabric does not declare an error rate for every operation the plan uses"
+                        }
+                        Metric::Swaps => {
+                            "routing SWAPs cannot be attributed from the physical plan alone"
+                        }
                         _ => "no data",
                     }
                 ))),
@@ -547,7 +557,7 @@ pub fn proven_violation(e: &Expr, lower: &BTreeMap<Metric, Value>) -> Option<Str
                 risk: None,
                 preserve_layout: true,
                 gates: 0,
-                swaps: 0,
+                swaps: None,
                 configures: 0,
             };
             let V::Known(limit) = eval(rhs, &dummy) else {

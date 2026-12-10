@@ -296,7 +296,6 @@ fn evaluate(
         &circuit,
         fabric,
         &sched,
-        routed.peak_sites,
         routed.swaps,
         &routed.initial,
         &routed.final_sites,
@@ -325,9 +324,9 @@ fn evaluate(
         let names: Vec<String> = logical.qubits.iter().map(|q| q.name.clone()).collect();
         let mut assumptions: Vec<String> = routed.assumptions.into_iter().collect();
         let (_, unrated) = crate::schedule::risk(&circuit, fabric);
-        if !unrated.is_empty() {
+        if !unrated.is_empty() && !fabric.errors.is_empty() {
             assumptions.push(format!(
-                "risk counts capabilities without a declared error rate as error-free: {}",
+                "risk is unknown: the fabric declares no error rate for {}",
                 unrated.join(", ")
             ));
         }
