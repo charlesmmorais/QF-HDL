@@ -2,6 +2,7 @@
 # conformance policy are called out so future co-maintainers keep them reviewed.
 *                                        @charlesmmorais
 /QF-HDL-v0.1-Manuscrito-de-Pesquisa.md   @charlesmmorais
+/QF-HDL-v0.1-Research-Manuscript.md      @charlesmmorais
 /conformance/                            @charlesmmorais
 /deny.toml                               @charlesmmorais
 /.github/                                @charlesmmorais

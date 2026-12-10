@@ -3,7 +3,7 @@
 *[Versão em português](../pt-BR/primeiros-passos.md)*
 
 This guide takes you from installation to a verified, reproducible synthesis in about fifteen minutes.
-The normative reference is the [specification manuscript](../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md), written in Portuguese.
+The reference is the [specification manuscript](../../QF-HDL-v0.1-Research-Manuscript.md), an English translation of the normative [Portuguese original](../../QF-HDL-v0.1-Manuscrito-de-Pesquisa.md).
 This guide is self-contained.
 
 ## 1. Install

@@ -46,6 +46,8 @@ A PR merges only when the **CI passed** job is green.
 ## Changing the language
 
 The manuscript [`QF-HDL-v0.1-Manuscrito-de-Pesquisa.md`](QF-HDL-v0.1-Manuscrito-de-Pesquisa.md) is normative.
+[`QF-HDL-v0.1-Research-Manuscript.md`](QF-HDL-v0.1-Research-Manuscript.md) is its English translation and must be updated in the same PR.
+The test `crates/qf-syntax/tests/translation.rs` fails if the two versions disagree on any grammar, program or recognizer code (comments and prose may differ).
 Grammar or semantic changes go into a numbered revision, marked in the text, together with the implementation.
 The conformance suite compares the Rust parser with the recognizer in Appendix C on every PR.
 A grammar extension may land first only if it is recorded in `conformance/known-differences.json`, with a reason.
