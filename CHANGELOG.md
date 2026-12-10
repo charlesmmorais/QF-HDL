@@ -6,24 +6,9 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 
 ## [Unreleased]
 
-Manuscript revision 7 records the corrections below. Two independent analyses of revision 6 found them in the code; the EBNF is unchanged and valid programs keep their meaning.
-
-### Fixed
-
-- **The verifier no longer takes metrics from the compiler.** It inherited `qubits`, `depth`, `risk` and `swaps` from the plan under check and evaluated `require` on them, so a wrong claim could pass as `verified`. It now recomputes every metric a contract can name from the physical plan and the fabric, refutes a plan whose claim differs (new checks `depth`, `occupancy` and `risk`), and evaluates requirements only on recomputed values. `swaps` cannot be attributed from the physical plan, so for the verifier it is unknown and `require swaps` is inconclusive.
-- **`risk` is no longer a partial sum.** It counted only operations with a declared `error` rate, so a plan could meet `require risk` without counting its noisiest gate. It is now unknown unless every operation the plan uses has a rate, and `require risk` is then W4002 (inconclusive), as for `latency` (§7.2). Tutorial lesson 10 declares a rate for every operation, so its `risk` values now cover the whole plan.
-- **Physical OpenQASM 3 export respects the verdict.** A plan the verifier refuted is no longer exported (`ApiError::Refuted`); an inconclusive one is exported marked `NOT VERIFIED` in the text and in the translation report; a verified one says so in a comment.
-- **Elaboration is bounded.** Unrolling loops and inlining calls stops with the new error E1020 after 1,048,576 steps. Before, a short source such as two nested loops over 10⁵ could hang `qf check`, the language server or the MCP server.
-
-### Changed
-
-- **`qubits` has a precise definition**: the peak number of sites holding state at once, where a site holds state from its first to its last use (or from the start / to the end when a qubit is placed there). Both the compiler and the verifier compute it from the physical plan. It is conservative, so some candidates report more sites than before (for example a `swap-restored` route counts the sites it must restore); no selected plan of the examples or lessons changed.
-- **JSON:** `metrics.swaps` may be `null` (unknown), and the verification report's `recomputed` object gains `qubits`, `depth` and `risk`. The report schema stays `qf.verify.v1`, since the change only adds fields.
-- **Terminology:** the verifier's report and the manuscript describe equivalence as a numerical check by branch enumeration within declared resource limits and an FP64 tolerance of 10⁻⁹, not as exact equivalence.
-
 ## [0.1.0] - 2026-12-10
 
-First release. The language specification v0.1 is frozen at manuscript revision 6: later language changes go to v0.2, and v0.1 receives only corrections of factual errors.
+First release. The language specification v0.1 is frozen at manuscript revision 7: later language changes go to v0.2, and v0.1 receives only corrections of factual errors. Revision 7 records the verifier corrections listed first under Changed and Fixed, which two independent analyses of revision 6 found in the code; the EBNF is unchanged and valid programs keep their meaning.
 
 ### Added
 
@@ -39,10 +24,17 @@ First release. The language specification v0.1 is frozen at manuscript revision 
 
 ### Changed
 
+- **`qubits` has a precise definition**: the peak number of sites holding state at once, where a site holds state from its first to its last use (or from the start / to the end when a qubit is placed there). Both the compiler and the verifier compute it from the physical plan. It is conservative, so some candidates report more sites than before (for example a `swap-restored` route counts the sites it must restore); no selected plan of the examples or lessons changed.
+- **JSON:** `metrics.swaps` may be `null` (unknown), and the verification report's `recomputed` object gains `qubits`, `depth` and `risk`. The report schema stays `qf.verify.v1`, since the change only adds fields.
+- **Terminology:** the verifier's report and the manuscript describe equivalence as a numerical check by branch enumeration within declared resource limits and an FP64 tolerance of 10⁻⁹, not as exact equivalence.
 - **E1018 is narrowed** to classical parameters without a source of values (in a top-level module or a `unitary` block); calls to generic modules and to modules with a result no longer report it. The diagnostic catalog explains the new call rules under E1001, E1005 and E1015.
 
 ### Fixed
 
+- **The verifier no longer takes metrics from the compiler.** It inherited `qubits`, `depth`, `risk` and `swaps` from the plan under check and evaluated `require` on them, so a wrong claim could pass as `verified`. It now recomputes every metric a contract can name from the physical plan and the fabric, refutes a plan whose claim differs (new checks `depth`, `occupancy` and `risk`), and evaluates requirements only on recomputed values. `swaps` cannot be attributed from the physical plan, so for the verifier it is unknown and `require swaps` is inconclusive.
+- **`risk` is no longer a partial sum.** It counted only operations with a declared `error` rate, so a plan could meet `require risk` without counting its noisiest gate. It is now unknown unless every operation the plan uses has a rate, and `require risk` is then W4002 (inconclusive), as for `latency` (§7.2). Tutorial lesson 10 declares a rate for every operation, so its `risk` values now cover the whole plan.
+- **Physical OpenQASM 3 export respects the verdict.** A plan the verifier refuted is no longer exported (`ApiError::Refuted`); an inconclusive one is exported marked `NOT VERIFIED` in the text and in the translation report; a verified one says so in a comment.
+- **Elaboration is bounded.** Unrolling loops and inlining calls stops with the new error E1020 after 1,048,576 steps. Before, a short source such as two nested loops over 10⁵ could hang `qf check`, the language server or the MCP server.
 - **`qf check` resolves deployment targets.** A `deploy` naming an undeclared module or fabric, a `unitary`, or the wrong number of generic arguments now fails `check` with E4005, as `qf build` already did. Before, `check`, the LSP and the Studio editor accepted such a file without any diagnostic.
 - **Elaboration no longer panics** when both branches of an `if` on a measurement result allocate qubits; qubits allocated inside a branch are checked by that branch's scope and excluded from the branch join (E1004).
 
