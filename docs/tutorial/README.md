@@ -7,6 +7,8 @@
 | [**English track**](en/README.md) | Eleven short lessons, from the first qubit to comparing quantum architectures and reading verifiable compilation evidence. |
 | [**Trilha em português**](pt-BR/README.md) | Onze lições curtas, do primeiro qubit à comparação de arquiteturas quânticas e à leitura de evidências de compilação verificáveis. |
 
+For exact rules, see the reference manual · Para regras exatas, veja o manual de referência: [English](../manual/en/README.md) · [Português](../manual/pt-BR/README.md).
+
 Both tracks share the programs in [`programs/`](programs/).
 Every command shown in either language is executed by the test suite ([`crates/qf-cli/tests/tutorial.rs`](../../crates/qf-cli/tests/tutorial.rs)), which requires the printed output to match exactly, and both languages must run the same commands.
 
