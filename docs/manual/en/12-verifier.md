@@ -23,7 +23,7 @@ Each check ends as `pass`, `fail` or `undecided`. In the order they appear in th
 | `schedule` | The schedule does not overlap operations on a site, and the durations match the fabric's. |
 | `depth` | `depth`, recounted with unit durations. |
 | `occupancy` | `qubits`, recounted. |
-| `risk` | `risk`, recomputed; the sum may differ only by the order of its terms (relative tolerance of 10⁻¹²). |
+| `risk` | `risk`, recomputed; the sum may differ only by the order of its terms (tolerance of 10⁻¹², absolute below 1 and relative above). |
 | `require …` | One check per constraint, evaluated only on the recomputed metrics. |
 | `instrument equivalence` | The physical plan and the logical circuit are the same quantum instrument. |
 

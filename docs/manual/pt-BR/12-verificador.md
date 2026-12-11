@@ -23,7 +23,7 @@ Cada verificação termina em `pass`, `fail` ou `undecided`. Na ordem em que apa
 | `schedule` | O escalonamento não sobrepõe operações num sítio, e as durações coincidem com as da malha. |
 | `depth` | `depth`, recontada com durações unitárias. |
 | `occupancy` | `qubits`, recontada. |
-| `risk` | `risk`, recalculada; a soma pode diferir só pela ordem das parcelas (tolerância relativa de 10⁻¹²). |
+| `risk` | `risk`, recalculada; a soma pode diferir só pela ordem das parcelas (tolerância de 10⁻¹², absoluta abaixo de 1 e relativa acima). |
 | `require …` | Uma verificação por restrição, avaliada somente sobre as métricas recalculadas. |
 | `instrument equivalence` | O plano físico e o circuito lógico são o mesmo instrumento quântico. |
 
