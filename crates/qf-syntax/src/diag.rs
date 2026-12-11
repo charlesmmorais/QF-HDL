@@ -220,6 +220,19 @@ impl Diagnostic {
     }
 }
 
+/// Label for an out-of-range index into `len` slots (sites, array elements):
+/// the valid range in words, inclusive at both ends. Messages are read by
+/// students, so it avoids Rust's half-open `0..len`, where `0..3` reads as if
+/// 3 were valid.
+/// `one` and `many` are the singular and plural nouns (`"site"`, `"sites"`).
+pub fn valid_range(one: &str, many: &str, len: u64) -> String {
+    match len {
+        0 => format!("there are no valid {many}"),
+        1 => format!("the only valid {one} is 0"),
+        n => format!("valid {many} are 0 to {}", n - 1),
+    }
+}
+
 /// Sort diagnostics by position, then severity.
 pub fn sort(diags: &mut [Diagnostic]) {
     diags.sort_by_key(|d| (d.primary_span().map_or(0, |s| s.start), d.severity));
@@ -228,6 +241,16 @@ pub fn sort(diags: &mut [Diagnostic]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn valid_range_is_inclusive_and_in_words() {
+        assert_eq!(valid_range("site", "sites", 3), "valid sites are 0 to 2");
+        assert_eq!(
+            valid_range("index", "indices", 1),
+            "the only valid index is 0"
+        );
+        assert_eq!(valid_range("site", "sites", 0), "there are no valid sites");
+    }
 
     #[test]
     fn renders_rustc_style() {

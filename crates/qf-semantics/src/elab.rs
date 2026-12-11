@@ -667,7 +667,10 @@ impl<'f> Elaborator<'f> {
                     "E1008",
                     format!("index {i} is out of bounds for `{name}` of size {len}"),
                 )
-                .with_primary(e.span, format!("valid indices are 0..{len}"))
+                .with_primary(
+                    e.span,
+                    qf_syntax::diag::valid_range("index", "indices", len as u64),
+                )
                 .with_rule("§11 static indices"),
             );
             None

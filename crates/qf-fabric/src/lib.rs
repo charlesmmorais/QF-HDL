@@ -256,7 +256,7 @@ impl<'d> Builder<'d> {
                             self.err(
                                 s.span,
                                 format!("site {} does not exist (fabric has {n} sites)", s.value),
-                                format!("valid sites are 0..{n}"),
+                                qf_syntax::diag::valid_range("site", "sites", u64::from(n)),
                             );
                             ok = false;
                         }

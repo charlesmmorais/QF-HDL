@@ -291,7 +291,11 @@ impl Contract {
                             )
                             .with_primary(
                                 site.span,
-                                format!("valid sites are 0..{}", fabric.sites),
+                                qf_syntax::diag::valid_range(
+                                    "site",
+                                    "sites",
+                                    u64::from(fabric.sites),
+                                ),
                             ),
                         );
                         continue;

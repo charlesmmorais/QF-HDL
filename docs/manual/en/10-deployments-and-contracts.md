@@ -234,7 +234,7 @@ error[E4003]: site 7 does not exist in `Line`
   --> contract-errors.qfhdl:22:19
    |
 22 |     place ctrl at 7;
-   |                   ^ valid sites are 0..3
+   |                   ^ valid sites are 0 to 2
 
 error[E1014]: `require depth;` needs a comparison
   --> contract-errors.qfhdl:23:13

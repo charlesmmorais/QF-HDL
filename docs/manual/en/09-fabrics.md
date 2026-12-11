@@ -150,7 +150,7 @@ error[E2003]: site 3 does not exist (fabric has 3 sites)
  --> fabric-errors.qfhdl:5:19
   |
 5 |     connect 0 <-> 3;
-  |                   ^ valid sites are 0..3
+  |                   ^ valid sites are 0 to 2
   = rule: §7.1 fabric declaration
 
 error[E2003]: an edge cannot connect a site to itself

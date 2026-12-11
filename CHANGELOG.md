@@ -18,6 +18,10 @@ Before 1.0, minor versions may contain breaking changes; they are called out exp
 - **The specification manuscripts moved to `docs/spec/`** (`docs/spec/QF-HDL-v0.1-Manuscrito-de-Pesquisa.md`, normative, and its English translation `docs/spec/QF-HDL-v0.1-Research-Manuscript.md`), next to the guides and the tutorial. Their content is unchanged. Links to the old root paths on `main` no longer resolve; links that point to the `v0.1.0` tag still do.
 - **One default seed.** The desktop Studio sampled with seed 7, while `qf run`, the MCP server and the Studio's browser preview use 85961500. The Studio now uses 85961500 too. A test checks that the Studio's defaults equal the engine's, and that the Studio and `qf run` sample identical counts for the same program, shots and seed, on every bundled example.
 
+### Fixed
+
+- **Out-of-range messages name an inclusive range.** A site or index out of range said `valid sites are 0..3` for a 3-site fabric, Rust's half-open notation, which reads as if site 3 existed. It now says `valid sites are 0 to 2` (also for array indices, E1008).
+
 ## [0.1.0] - 2026-12-10
 
 First release. The language specification v0.1 is frozen at manuscript revision 7: later language changes go to v0.2, and v0.1 receives only corrections of factual errors. Revision 7 records the verifier corrections listed first under Changed and Fixed, which two independent analyses of revision 6 found in the code; the EBNF is unchanged and valid programs keep their meaning.
